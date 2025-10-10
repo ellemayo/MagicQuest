@@ -1,0 +1,16 @@
+#ifndef LED_CONTROL_H
+#define LED_CONTROL_H
+
+#include <FastLED.h>
+
+// How many leds in your strip?
+#define NUM_LEDS 10
+#define DATA_PIN 3
+
+// Define the array of leds
+extern CRGB leds[NUM_LEDS];
+
+void setup_leds();
+bool set_color(CRGB color);
+
+#endif
