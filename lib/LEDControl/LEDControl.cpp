@@ -21,3 +21,42 @@ bool set_color(CRGB color) {
 
   return true;
 }
+
+// Startup light sequence - magical power-on animation
+void startup_light_sequence() {
+  Serial.println("Starting LED startup sequence");
+  
+  // Turn off all LEDs first
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.show();
+  delay(200);
+  
+  // Rainbow sweep effect
+  for (int brightness = 0; brightness <= 50; brightness += 5) {
+    for (int i = 0; i < NUM_LEDS; i++) {
+      leds[i] = CHSV(i * 255 / NUM_LEDS, 255, brightness);
+    }
+    FastLED.show();
+    delay(50);
+  }
+  
+  // Fade to white and then to black
+  fill_solid(leds, NUM_LEDS, CRGB::White);
+  FastLED.setBrightness(20);
+  FastLED.show();
+  delay(500);
+  
+  // Fade out
+  for (int brightness = 20; brightness >= 0; brightness -= 2) {
+    FastLED.setBrightness(brightness);
+    FastLED.show();
+    delay(50);
+  }
+  
+  // Set back to normal brightness and turn off
+  FastLED.setBrightness(10);
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.show();
+  
+  Serial.println("LED startup sequence complete");
+}

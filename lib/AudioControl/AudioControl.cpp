@@ -7,7 +7,9 @@
 void setup_audio() {
   // Enable DAC channel 1 (GPIO25)
   dac_output_enable(DAC_CHANNEL_1);
-  Serial.println("Audio DAC initialized on GPIO25");
+  // Set to neutral/silence level immediately to prevent buzzing
+  dac_output_voltage(DAC_CHANNEL_1, 128);
+  Serial.println("Audio DAC initialized on GPIO25 - silence set");
 }
 
 void play_tone(int frequency, int duration) {
@@ -89,4 +91,14 @@ void play_evalette_sound() {
   Serial.println("Playing Evalette's sound (Purple Magic)");
   // Play wand sound for now
   play_audio_data(wand_sound_data, wand_sound_length, wand_sound_sample_rate);
+}
+
+// Startup sound - magical power-on sequence
+void play_startup_sound() {
+  Serial.println("Playing startup sequence");
+  // Magical ascending chimes
+  play_tone(262, 200);  // C4
+  play_tone(330, 200);  // E4  
+  play_tone(392, 200);  // G4
+  play_tone(523, 400);  // C5 - longer final note
 }

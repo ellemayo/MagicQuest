@@ -12,5 +12,6 @@ extern CRGB leds[NUM_LEDS];
 
 void setup_leds();
 bool set_color(CRGB color);
+void startup_light_sequence();
 
 #endif

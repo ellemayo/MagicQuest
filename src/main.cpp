@@ -29,8 +29,16 @@ void setup() {
   // Connect Servo
   setup_servo();
   
-  // Audio Setup
+  // Audio Setup (sets DAC to silence immediately)
   setup_audio();
+  
+  // Startup sequence - lights and sound
+  Serial.println("Starting magical startup sequence...");
+  startup_light_sequence();
+  delay(500); // Small pause between light and sound
+  play_startup_sound();
+  
+  Serial.println("MagiQuest system ready!");
 }
 
 void loop() {
