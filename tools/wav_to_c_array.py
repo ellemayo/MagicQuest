@@ -86,14 +86,26 @@ def wav_to_c_array(wav_file, header_file, array_name):
     return True
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        print("Usage: python wav_to_c_array.py input.wav output.h array_name")
-        print("Example: python wav_to_c_array.py magic_sound.wav magic_sound.h magic_sound")
+    if len(sys.argv) < 2 or len(sys.argv) > 4:
+        print("Usage: python wav_to_c_array.py input.wav [output.h] [array_name]")
+        print("Examples:")
+        print("  python wav_to_c_array.py magic_sound.wav")
+        print("    -> Creates magic_sound.h with array name 'magic_sound'")
+        print("  python wav_to_c_array.py magic_sound.wav custom_output.h")
+        print("    -> Creates custom_output.h with array name 'magic_sound'")
+        print("  python wav_to_c_array.py magic_sound.wav custom_output.h my_array")
+        print("    -> Creates custom_output.h with array name 'my_array'")
         sys.exit(1)
     
     wav_file = sys.argv[1]
-    header_file = sys.argv[2]
-    array_name = sys.argv[3]
+    
+    # Derive base name from input file (without extension)
+    import os
+    base_name = os.path.splitext(os.path.basename(wav_file))[0]
+    
+    # Use provided arguments or derive from base name
+    header_file = sys.argv[2] if len(sys.argv) >= 3 else f"{base_name}.h"
+    array_name = sys.argv[3] if len(sys.argv) >= 4 else base_name
     
     if wav_to_c_array(wav_file, header_file, array_name):
         print("Conversion successful!")
