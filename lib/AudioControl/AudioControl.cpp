@@ -1,7 +1,7 @@
 
 #include <AudioControl.h>
-#include "spell_sound.h"
-#include "wand_sound.h"
+#include "sounds/spell_sound.h"
+#include "sounds/wand_sound.h"
 
 // Simple tone generation using ESP32 DAC
 void setup_audio() {
