@@ -58,8 +58,9 @@ def wav_to_c_array(wav_file, header_file, array_name):
             f.write(f"// Sample rate: {sample_rate} Hz, Samples: {len(samples)}\n\n")
             f.write(f"#ifndef {array_name.upper()}_H\n")
             f.write(f"#define {array_name.upper()}_H\n\n")
+            f.write(f"#include <AudioControl.h>\n\n")
             f.write(f"const unsigned int {array_name}_sample_rate = {sample_rate};\n")
-            f.write(f"const unsigned int {array_name}_length = {len(samples)};\n")
+            f.write(f"const unsigned int {array_name}_length = {len(samples)};\n\n")
             f.write(f"const unsigned char {array_name}_data[] = {{\n")
             
             # Write data in rows of 16 bytes
@@ -72,12 +73,17 @@ def wav_to_c_array(wav_file, header_file, array_name):
                 f.write("\n")
             
             f.write("};\n\n")
+            f.write(f"// Bundled audio data for easy use\n")
+            f.write(f"const AudioData {array_name} = {{\n")
+            f.write(f"  {array_name}_data,\n")
+            f.write(f"  {array_name}_length,\n")
+            f.write(f"  {array_name}_sample_rate\n")
+            f.write(f"}};\n\n")
             f.write(f"#endif // {array_name.upper()}_H\n")
         
         print(f"\nC array written to {header_file}")
-        print(f"Array name: {array_name}_data")
-        print(f"Array length: {array_name}_length")
-        print(f"Sample rate: {array_name}_sample_rate")
+        print(f"Simplified usage: play_audio({array_name});")
+        print(f"Legacy access: {array_name}_data, {array_name}_length, {array_name}_sample_rate")
         
     except Exception as e:
         print(f"Error: {e}")

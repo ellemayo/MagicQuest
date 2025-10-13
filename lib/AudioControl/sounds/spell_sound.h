@@ -4,6 +4,8 @@
 #ifndef SPELL_SOUND_H
 #define SPELL_SOUND_H
 
+#include <AudioControl.h>
+
 const unsigned int spell_sound_sample_rate = 8000;
 const unsigned int spell_sound_length = 4000;
 
@@ -15,6 +17,13 @@ const unsigned char spell_sound_data[] = {
   0x39, 0x2e, 0x24, 0x1a, 0x11, 0x09, 0x02, 0x01, 0x02, 0x09, 0x11, 0x1a, 0x24, 0x2e, 0x39, 0x44,
   0x50, 0x5c, 0x68, 0x74, 0x80, 0x8c, 0x98, 0xa4, 0xb0, 0xbc, 0xc7, 0xd2, 0xdc, 0xe6, 0xef, 0xf7
   // Note: This is just a sample - you'll replace this with your actual converted audio
+};
+
+// Bundled audio data for easy use
+const AudioData spell_sound = {
+  spell_sound_data,
+  spell_sound_length,
+  spell_sound_sample_rate
 };
 
 #endif // SPELL_SOUND_H

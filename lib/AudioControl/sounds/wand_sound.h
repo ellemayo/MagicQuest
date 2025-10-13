@@ -4,6 +4,8 @@
 #ifndef WAND_SOUND_H
 #define WAND_SOUND_H
 
+#include <AudioControl.h>
+
 const unsigned int wand_sound_sample_rate = 8000;
 const unsigned int wand_sound_length = 3200;
 
@@ -15,6 +17,13 @@ const unsigned char wand_sound_data[] = {
   0x4e, 0xb5, 0x4b, 0xb8, 0x48, 0xbb, 0x45, 0xbe, 0x42, 0xc1, 0x3f, 0xc4, 0x3c, 0xc7, 0x39, 0xca,
   0x36, 0xcd, 0x33, 0xd0, 0x30, 0xd3, 0x2d, 0xd6, 0x2a, 0xd9, 0x27, 0xdc, 0x24, 0xdf, 0x21, 0xe2
   // Note: This is just a sample - you'll replace this with your actual converted audio
+};
+
+// Bundled audio data for easy use
+const AudioData wand_sound = {
+  wand_sound_data,
+  wand_sound_length,
+  wand_sound_sample_rate
 };
 
 #endif // WAND_SOUND_H

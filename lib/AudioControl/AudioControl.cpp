@@ -1,7 +1,6 @@
 
 #include <AudioControl.h>
-#include "sounds/spell_sound.h"
-#include "sounds/wand_sound.h"
+#include "sounds/AllSounds.h"
 
 // Simple tone generation using ESP32 DAC
 void setup_audio() {
@@ -52,11 +51,16 @@ void play_audio_data(const unsigned char* audio_data, unsigned int length, unsig
   dac_output_voltage(DAC_CHANNEL_1, 128);
 }
 
+// Simplified audio playback using AudioData struct
+void play_audio(const AudioData& audio) {
+  play_audio_data(audio.data, audio.length, audio.sample_rate);
+}
+
 bool play_sound() {
   Serial.println("Playing magical sound");
   
-  // Play embedded audio file instead of tones
-  play_audio_data(spell_sound_data, spell_sound_length, spell_sound_sample_rate);
+  // Play embedded audio file using simplified interface
+  play_audio(spell_sound);
   
   return true;
 }
@@ -64,41 +68,31 @@ bool play_sound() {
 // Function to play different sounds for different wands
 void play_wand_sound() {
   Serial.println("Playing wand activation sound");
-  play_audio_data(wand_sound_data, wand_sound_length, wand_sound_sample_rate);
+  play_audio(wand_sound);
 }
 
 void play_spell_sound() {
   Serial.println("Playing spell sound");
-  play_audio_data(spell_sound_data, spell_sound_length, spell_sound_sample_rate);
+  play_audio(spell_sound);
 }
 
 // Specific sounds for each wand
 void play_august_sound() {
   Serial.println("Playing August's sound (Blue Magic)");
-  // For now using spell sound, replace with august_sound_data when you have it
-  play_audio_data(spell_sound_data, spell_sound_length, spell_sound_sample_rate);
+  play_audio(chimes);
 }
 
 void play_ophelia_sound() {
   Serial.println("Playing Ophelia's sound (Green Magic)");
-  // Play a different tone pattern for now
-  play_tone(523, 300);  // C note
-  play_tone(659, 300);  // E note
-  play_tone(784, 400);  // G note
+  play_audio(sparkle);
 }
 
 void play_evalette_sound() {
   Serial.println("Playing Evalette's sound (Purple Magic)");
-  // Play wand sound for now
-  play_audio_data(wand_sound_data, wand_sound_length, wand_sound_sample_rate);
+  play_audio(wand);
 }
 
-// Startup sound - magical power-on sequence
 void play_startup_sound() {
-  Serial.println("Playing startup sequence");
-  // Magical ascending chimes
-  play_tone(262, 200);  // C4
-  play_tone(330, 200);  // E4  
-  play_tone(392, 200);  // G4
-  play_tone(523, 400);  // C5 - longer final note
+  Serial.println("Playing startup sound");
+  play_audio(swoosh);
 }
