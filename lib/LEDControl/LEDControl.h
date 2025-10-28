@@ -4,7 +4,7 @@
 #include <FastLED.h>
 
 // How many leds in your strip?
-#define NUM_LEDS 10
+#define NUM_LEDS 24
 #define DATA_PIN 3
 
 // Define the array of leds

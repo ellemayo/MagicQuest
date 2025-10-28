@@ -55,21 +55,21 @@ void loop() {
       case WAND_AUGUST:
         Serial.println("August's wand activated!");
         set_color(CRGB::Blue);
-        delay(50);  // Small delay before servo movement to prevent power spike
+        delay(5);  // Small delay before servo movement to prevent power spike
         play_august_sound();  // Specific sound for August's wand
         toggle_lid();
         break;
       case WAND_OPHELIA:
         Serial.println("Ophelia's wand activated!");
         set_color(CRGB::Green);
-        delay(50);  // Small delay before servo movement to prevent power spike
+        delay(5);  // Small delay before servo movement to prevent power spike
         play_ophelia_sound();  // Specific sound for Ophelia's wand
         toggle_lid();
         break;
       case WAND_EVALETTE:
         Serial.println("Evalette's wand activated!");
         set_color(CRGB::Purple);
-        delay(50);  // Small delay before servo movement to prevent power spike
+        delay(5);  // Small delay before servo movement to prevent power spike
         play_evalette_sound();  // Specific sound for Evalette's wand
         toggle_lid();
         break;

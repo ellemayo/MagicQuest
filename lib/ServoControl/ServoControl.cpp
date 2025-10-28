@@ -2,7 +2,7 @@
 
 #include <ServoControl.h>
 
-int servo_pos = 0;
+int servo_pos = 180;
 Servo myservo;  // create servo object to control a servo
 
 void setup_servo() {
