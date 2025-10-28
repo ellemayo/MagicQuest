@@ -37,18 +37,40 @@ void play_audio_data(const unsigned char* audio_data, unsigned int length, unsig
   Serial.print(", sample rate: ");
   Serial.println(sample_rate);
   
-  unsigned long delay_us = 1000000 / sample_rate;  // Microseconds per sample
+  // Calculate timing - use more precise timing for better quality
+  unsigned long total_time_us = (unsigned long)length * 1000000UL / sample_rate;
+  unsigned long start_time = micros();
   
   for (unsigned int i = 0; i < length; i++) {
-    // Output sample to DAC
-    dac_output_voltage(DAC_CHANNEL_1, audio_data[i]);
+    // Calculate when this sample should play
+    unsigned long target_time = start_time + ((unsigned long)i * 1000000UL / sample_rate);
     
-    // Wait for next sample
-    delayMicroseconds(delay_us);
+    // Read sample from PROGMEM if stored there, otherwise from RAM
+    unsigned char sample;
+    if ((uintptr_t)audio_data >= 0x40000000) {
+      // Data is in flash memory (PROGMEM)
+      sample = pgm_read_byte(&audio_data[i]);
+    } else {
+      // Data is in RAM
+      sample = audio_data[i];
+    }
+    
+    // Output to DAC
+    dac_output_voltage(DAC_CHANNEL_1, sample);
+    
+    // Wait until it's time for the next sample
+    while (micros() < target_time) {
+      // Busy wait for precision - could yield() here if needed
+      delayMicroseconds(1);
+    }
   }
   
   // Return to silence
   dac_output_voltage(DAC_CHANNEL_1, 128);
+  
+  Serial.print("Audio playback completed in ");
+  Serial.print((micros() - start_time) / 1000.0);
+  Serial.println(" ms");
 }
 
 // Simplified audio playback using AudioData struct

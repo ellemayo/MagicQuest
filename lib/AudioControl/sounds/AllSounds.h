@@ -17,7 +17,7 @@
 // All sounds are now available as AudioData structs:
 // - box_opening: Box opening sound effect
 // - box_closing: Box closing sound effect
-// - chimes: Chimes sound effect
+// - chimes: Chimes sound effect (48kHz, 192k samples)
 // - sparkle: Sparkle/magical sound effect
 // - swoosh: Swoosh sound effect
 // - wand: Full wand activation sound (192000 samples)
