@@ -1,7 +1,7 @@
 # MagiQuest ESP32 Project - AI Coding Agent Instructions
 
 ## Project Overview
-This is an ESP32-based magical interactive system that responds to MagiQuest IR wands with synchronized LED lighting, servo-controlled mechanical actions, and character-specific audio playback. The system creates immersive experiences by detecting specific wand IDs and triggering unique audiovisual responses for each character.
+This is an ESP32-based magical interactive system that responds to MagiQuest IR wands with synchronized LED lighting, servo-controlled mechanical actions, and tone-based audio playback. The system creates immersive experiences by detecting specific wand IDs and triggering unique audiovisual responses for each character.
 
 ## Architecture & Component Structure
 
@@ -10,7 +10,7 @@ Components are organized as self-contained libraries in `lib/` with clear separa
 - **IRControl**: MagiQuest protocol IR decoding with custom bit manipulation
 - **LEDControl**: FastLED-based RGB strip control with color sequences  
 - **ServoControl**: Physical mechanism control (lid/door movement)
-- **AudioControl**: ESP32 DAC-based audio with embedded C array playback
+- **AudioControl**: ESP32 DAC-based tone generation with mathematical synthesis
 
 ### Main Control Flow Pattern (`src/main.cpp`)
 ```cpp
@@ -19,7 +19,7 @@ uint32_t wand_id = loop_ir();
 if (wand_id != 0 && current_time - last_activation >= COOLDOWN_PERIOD) {
     set_color(character_color);          // LEDs
     delay(50);                           // Power spike prevention
-    play_character_sound(wand_id);       // Audio
+    play_character_sound(wand_id);       // Audio (tone-based)
     toggle_lid();                        // Servo
 }
 ```
@@ -49,17 +49,17 @@ pio run --target upload    # Build and upload
 ```
 
 ### Audio Content Pipeline
-1. **Prepare**: 8-bit mono WAV, 8kHz sample rate, <5 seconds
-2. **Convert**: `python tools/wav_to_c_array.py input.wav output.h array_name`
-3. **Integrate**: Add header to `lib/AudioControl/`, include in `AudioControl.cpp`
-4. **Implement**: Update character-specific `play_*_sound()` functions
+1. **Prepare**: WAV file (any format - will be analyzed)
+2. **Convert**: `python tools/wav_to_tones.py input.wav output.h array_name`
+3. **Integrate**: Add header to `lib/AudioControl/sounds/AllSoundsTones.h`
+4. **Implement**: Call `play_arrayname_tones()` in character-specific functions
 
 ### Character System Extension
 When adding new wands/characters:
-1. Define wand ID constant in `IRControl.h` (e.g., `#define WAND_NEWCHAR 12345`)
+1. Define wand ID constant in `IRControl.h` (e.g., `WAND_NEWCHAR`)
 2. Add case in `main.cpp` switch statement with unique color/sound/action
-3. Implement character-specific audio function in `AudioControl.cpp`
-4. Update cooldown applies globally across all wands
+3. Use existing tone function or create new one with wav_to_tones.py
+4. Cooldown applies globally across all wands
 
 ## Project-Specific Conventions
 
@@ -69,12 +69,12 @@ When adding new wands/characters:
 - Protocol constants defined for timing analysis (MAGIQUEST_PERIOD, MARK/SPACE values)
 
 ### Memory Management for Audio
-- Audio data embedded as C arrays in flash memory (not RAM)
-- Sample rate stored alongside data for flexible playback
-- Direct DAC streaming with microsecond timing for sample rate accuracy
+- Audio generated as pure sine wave tones in real-time
+- Tone sequences defined as simple frequency/duration arrays
+- Total audio code footprint: ~3KB (vs 15KB+ for WAV files)
 
 ### Error Handling Philosophy
-- Serial debug output for all major state changes and wand activations
+- Serial debug output for major state changes and wand activations
 - Graceful degradation: system continues if individual components fail
 - Hardware initialization order matters: audio DAC must be silenced early
 
@@ -91,12 +91,13 @@ When adding new wands/characters:
 - `ESP32Servo@^3.0.9`: Hardware servo control with position tracking
 
 ### Debug & Monitoring
-- Serial output at 115200 baud provides real-time system state
-- All wand activations, cooldowns, and component operations logged
+- Serial output at 115200 baud for initialization and wand detection
+- Wand activations and cooldowns logged
 - Use Serial Monitor to verify IR detection and troubleshoot hardware
 
 ## Key Files for Understanding System
 - `src/main.cpp`: Central orchestration and character behavior mapping
 - `lib/IRControl/IRControl.cpp`: MagiQuest protocol implementation details
-- `AUDIO_GUIDE.md`: Complete audio integration workflow and troubleshooting
+- `lib/AudioControl/sounds/AllSoundsTones.h`: All tone-based sound effects
+- `README.md`: Current system documentation and usage guide
 - `platformio.ini`: Hardware configuration and power management settings
