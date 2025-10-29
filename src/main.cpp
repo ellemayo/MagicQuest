@@ -5,6 +5,9 @@
 #include <ServoControl.h>
 #include <AudioControl.h>
 
+// Note: WAV files removed to save flash space
+// Using tone-based sounds instead (see TONE_SOUNDS_GUIDE.md)
+
 // Cooldown management - prevent activations too close together
 const unsigned long COOLDOWN_PERIOD = 5000; // 5 seconds in milliseconds
 unsigned long last_activation = 0;
@@ -42,6 +45,7 @@ void setup() {
 }
 
 void loop() {
+  
   // Check for IR input
   uint32_t wand_id = loop_ir();
   

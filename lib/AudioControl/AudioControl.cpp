@@ -1,6 +1,7 @@
 
 #include <AudioControl.h>
-#include "sounds/AllSounds.h"
+// #include "sounds/AllSounds.h"  // Commented out to save flash space (uses ~15KB)
+#include "sounds/AllSoundsTones.h"  // Using tone-based sounds instead (uses ~3KB)
 
 // Simple tone generation using ESP32 DAC
 void setup_audio() {
@@ -32,44 +33,39 @@ void play_tone(int frequency, int duration) {
 }
 
 void play_audio_data(const unsigned char* audio_data, unsigned int length, unsigned int sample_rate) {
-  Serial.print("Playing audio data, length: ");
+  Serial.print("Playing audio: ");
   Serial.print(length);
-  Serial.print(", sample rate: ");
-  Serial.println(sample_rate);
+  Serial.print(" samples @ ");
+  Serial.print(sample_rate);
+  Serial.println(" Hz");
   
-  // Calculate timing - use more precise timing for better quality
-  unsigned long total_time_us = (unsigned long)length * 1000000UL / sample_rate;
+  // Calculate precise timing
   unsigned long start_time = micros();
+  unsigned long sample_period_us = 1000000UL / sample_rate;
   
+  // Play audio with accurate timing
   for (unsigned int i = 0; i < length; i++) {
-    // Calculate when this sample should play
-    unsigned long target_time = start_time + ((unsigned long)i * 1000000UL / sample_rate);
+    // Calculate target time for this sample
+    unsigned long target_time = start_time + (i * sample_period_us);
     
-    // Read sample from PROGMEM if stored there, otherwise from RAM
-    unsigned char sample;
-    if ((uintptr_t)audio_data >= 0x40000000) {
-      // Data is in flash memory (PROGMEM)
-      sample = pgm_read_byte(&audio_data[i]);
-    } else {
-      // Data is in RAM
-      sample = audio_data[i];
-    }
+    // Read sample from flash memory (PROGMEM)
+    unsigned char sample = pgm_read_byte(&audio_data[i]);
     
     // Output to DAC
     dac_output_voltage(DAC_CHANNEL_1, sample);
     
-    // Wait until it's time for the next sample
+    // Wait for precise sample timing
     while (micros() < target_time) {
-      // Busy wait for precision - could yield() here if needed
-      delayMicroseconds(1);
+      // Tight timing loop
     }
   }
   
-  // Return to silence
+  // Return to silence (center voltage)
   dac_output_voltage(DAC_CHANNEL_1, 128);
   
-  Serial.print("Audio playback completed in ");
-  Serial.print((micros() - start_time) / 1000.0);
+  float duration_ms = (micros() - start_time) / 1000.0;
+  Serial.print("Playback complete: ");
+  Serial.print(duration_ms, 1);
   Serial.println(" ms");
 }
 
@@ -78,43 +74,42 @@ void play_audio(const AudioData& audio) {
   play_audio_data(audio.data, audio.length, audio.sample_rate);
 }
 
+// Legacy functions - simplified to use tones
 bool play_sound() {
   Serial.println("Playing magical sound");
-  
-  // Play embedded audio file using simplified interface
-  play_audio(spell_sound);
-  
+  play_sparkle_tones();  // Using tone version to save space
   return true;
 }
 
 // Function to play different sounds for different wands
 void play_wand_sound() {
   Serial.println("Playing wand activation sound");
-  play_audio(wand_sound);
+  play_wand_tones();  // Using tone version to save space
 }
 
 void play_spell_sound() {
   Serial.println("Playing spell sound");
-  play_audio(spell_sound);
+  play_sparkle_tones();  // Using tone version to save space
 }
 
-// Specific sounds for each wand
+// Specific sounds for each wand - using tone-based versions
 void play_august_sound() {
   Serial.println("Playing August's sound (Blue Magic)");
-  play_audio(chimes);
+  play_chimes_tones();
 }
 
 void play_ophelia_sound() {
   Serial.println("Playing Ophelia's sound (Green Magic)");
-  play_audio(sparkle);
+  play_sparkle_tones();
 }
 
 void play_evalette_sound() {
   Serial.println("Playing Evalette's sound (Purple Magic)");
-  play_audio(wand);
+  play_wand_tones();
 }
 
 void play_startup_sound() {
   Serial.println("Playing startup sound");
-  play_audio(swoosh);
+  play_swoosh_tones();
 }
+
