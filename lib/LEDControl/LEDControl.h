@@ -13,5 +13,7 @@ extern CRGB leds[NUM_LEDS];
 void setup_leds();
 bool set_color(CRGB color);
 void startup_light_sequence();
+void turn_off_leds(); // Turn off all LEDs
+void fade_out_leds(); // Fade out LEDs gradually
 
 #endif

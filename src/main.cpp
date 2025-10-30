@@ -83,6 +83,9 @@ void loop() {
     Serial.println("Wand on cooldown - ignoring");
   }
   
+  // Check if lid should auto-close
+  check_auto_close();
+  
   // wait a bit, and then back to receiving and decoding
   delay(100);
 }

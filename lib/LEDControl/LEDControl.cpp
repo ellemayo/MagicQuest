@@ -60,3 +60,26 @@ void startup_light_sequence() {
   
   Serial.println("LED startup sequence complete");
 }
+
+// Turn off all LEDs
+void turn_off_leds() {
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.show();
+}
+
+// Fade out LEDs gradually
+void fade_out_leds() {
+  int current_brightness = FastLED.getBrightness();
+  
+  // Fade from current brightness down to 0
+  for (int brightness = current_brightness; brightness >= 0; brightness -= 1) {
+    FastLED.setBrightness(brightness);
+    FastLED.show();
+    delay(20); // 20ms per step for smooth fade
+  }
+  
+  // Turn off LEDs and restore original brightness
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.setBrightness(10); // Restore to default brightness
+  FastLED.show();
+}
