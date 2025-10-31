@@ -5,6 +5,7 @@
 #include <LEDControl.h>
 #include <ServoControl.h>
 #include <AudioControl.h>
+#include <HomeAssistantControl.h>
 
 // Note: WAV files removed to save flash space
 // Using tone-based sounds instead (see TONE_SOUNDS_GUIDE.md)
@@ -18,18 +19,31 @@ const unsigned long MAIN_LOOP_DELAY = 100;         // Main loop iteration delay
 // Cooldown management - prevent activations too close together
 unsigned long last_activation = 0;
 
-// Wand configuration structure
+// Wand configuration structure with sound variation support
 struct WandConfig {
   uint32_t wand_id;
   CRGB led_color;
-  void (*sound_function)();
+  void (*sound_functions[3])();  // Array of up to 3 sound variations
+  uint8_t num_sounds;            // Number of sounds available for this wand
+  uint8_t current_sound_index;   // Current position in sound rotation
 };
 
-// Centralized wand configurations
-const WandConfig WAND_CONFIGS[] = {
-  { WAND_1, CRGB::Blue,   play_chimes_tones  },
-  { WAND_2, CRGB::Green,  play_sparkle_tones },
-  { WAND_3, CRGB::Purple, play_wand_tones    }
+// Centralized wand configurations with sound variations
+WandConfig WAND_CONFIGS[] = {
+  // August (Blue wand) - Mystical bell-like sounds
+  { WAND_1, CRGB::Blue, 
+    { play_chimes_tones, play_swoosh_tones, play_box_opening_tones }, 
+    3, 0 },
+  
+  // Ophelia (Green wand) - Nature/sparkle sounds
+  { WAND_2, CRGB::Green, 
+    { play_sparkle_tones, play_wand_tones, play_chimes_tones }, 
+    3, 0 },
+  
+  // Evalette (Purple wand) - Powerful magical sounds
+  { WAND_3, CRGB::Purple, 
+    { play_wand_tones, play_swoosh_tones, play_sparkle_tones }, 
+    3, 0 }
 };
 
 const int NUM_WANDS = sizeof(WAND_CONFIGS) / sizeof(WAND_CONFIGS[0]);
@@ -57,6 +71,9 @@ void setup() {
   // Audio Setup (sets DAC to silence immediately)
   setup_audio();
   
+  // Home Assistant Setup (WiFi + MQTT)
+  setup_home_assistant();
+  
   // Startup sequence - lights and sound
   DEBUG_PRINTLN("Starting magical startup sequence...");
   startup_light_sequence();
@@ -68,26 +85,60 @@ void setup() {
 
 void loop() {
   
+  // Process Home Assistant connection and commands
+  loop_home_assistant();
+  
+  // Update stats for Home Assistant
+  ha_stats.lid_is_open = lid_is_open;
+  ha_stats.time_until_ready = (millis() - last_activation < get_ha_cooldown()) ? 
+    (get_ha_cooldown() - (millis() - last_activation)) / 1000 : 0;
+  
+  // Check if system is enabled via Home Assistant
+  if (!is_system_enabled()) {
+    delay(MAIN_LOOP_DELAY);
+    return; // Skip wand detection if disabled
+  }
+  
+  // Apply Home Assistant brightness setting
+  uint8_t ha_brightness = get_ha_brightness();
+  if (ha_brightness != FastLED.getBrightness()) {
+    FastLED.setBrightness(ha_brightness);
+  }
+  
   // Check for IR input
   uint32_t wand_id = loop_ir();
   
   // Get current time
   unsigned long current_time = millis();
   
+  // Use HA-controlled cooldown period
+  unsigned long cooldown = get_ha_cooldown();
+  
   // Check if enough time has passed since last activation (applies to all wands)
-  if (wand_id != 0 && current_time - last_activation >= COOLDOWN_PERIOD) {
+  if (wand_id != 0 && current_time - last_activation >= cooldown) {
     // Search for matching wand configuration
     bool wand_found = false;
     for (int i = 0; i < NUM_WANDS; i++) {
       if (wand_id == WAND_CONFIGS[i].wand_id) {
         DEBUG_PRINT("Wand activated (ID: ");
         DEBUG_PRINT(wand_id);
-        DEBUG_PRINTLN(")");
+        DEBUG_PRINT(") - Sound variation: ");
+        DEBUG_PRINTLN(WAND_CONFIGS[i].current_sound_index + 1);
         
         set_color(WAND_CONFIGS[i].led_color);
         delay(POWER_SETTLE_DELAY);
-        WAND_CONFIGS[i].sound_function();
+        
+        // Play current sound variation
+        WAND_CONFIGS[i].sound_functions[WAND_CONFIGS[i].current_sound_index]();
+        
+        // Rotate to next sound for next activation
+        WAND_CONFIGS[i].current_sound_index = 
+          (WAND_CONFIGS[i].current_sound_index + 1) % WAND_CONFIGS[i].num_sounds;
+        
         toggle_lid();
+        
+        // Publish wand activation to Home Assistant
+        publish_wand_activation(wand_id);
         
         wand_found = true;
         break;
@@ -105,12 +156,14 @@ void loop() {
   }
   
   // Show cooldown visual feedback if in cooldown period
-  if (current_time - last_activation < COOLDOWN_PERIOD && last_activation > 0) {
+  if (current_time - last_activation < cooldown && last_activation > 0) {
     cooldown_pulse();
   }
   
-  // Check if lid should auto-close
-  check_auto_close();
+  // Check if lid should auto-close (if enabled via HA)
+  if (is_auto_close_enabled()) {
+    check_auto_close();
+  }
   
   // wait a bit, and then back to receiving and decoding
   delay(MAIN_LOOP_DELAY);

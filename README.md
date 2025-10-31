@@ -1,13 +1,17 @@
-# MagiQuest ESP32 Audio System
+# MagiQuest ESP32 Interactive System
 
-## Current System Overview
+## System Overview
 
-This system uses **tone-based audio** for all sound effects. Tones are generated mathematically using the ESP32's DAC, providing clean, magical sounds that work perfectly with the LM386 amplifier without any hardware modifications.
+This ESP32-based magical interactive system responds to MagiQuest IR wands with synchronized LED lighting, servo-controlled mechanical actions, and tone-based audio playback. The system creates immersive experiences by detecting specific wand IDs and triggering unique audiovisual responses for each character.
 
-## Audio Implementation
+### ✨ New Features
+- **Sound Variation System**: Each wand now has 3 unique sounds that cycle on each activation
+- **Home Assistant Integration**: Full IoT control via WiFi/MQTT (optional)
 
-### Sound Effects
-All sound effects are generated as sequences of pure tones:
+## Features
+
+### Audio System
+Uses **tone-based audio** generated mathematically via ESP32's DAC for clean, magical sounds:
 - **Sparkle** - 9 tones, 2.0s - Rising magical effect
 - **Chimes** - 14 tones, 4.0s - Bell-like sounds  
 - **Wand** - 32 tones, 4.0s - Complex magical whoosh
@@ -15,16 +19,43 @@ All sound effects are generated as sequences of pure tones:
 - **Box Opening** - 4 tones, 1.2s - Low creaking
 - **Box Closing** - 5 tones, 1.2s - Descending close
 
-### Character Mapping
-- **August** (Blue wand) → Chimes
-- **Ophelia** (Green wand) → Sparkle
-- **Evalette** (Purple wand) → Wand
+### Character System with Sound Variations
+Each wand has 3 unique sounds that rotate on each activation:
 
-### Technical Details
+- **August** (Blue wand, ID: 20451)
+  - Sound 1: Chimes
+  - Sound 2: Swoosh
+  - Sound 3: Box Opening
+
+- **Ophelia** (Green wand, ID: 22171)
+  - Sound 1: Sparkle
+  - Sound 2: Wand
+  - Sound 3: Chimes
+
+- **Evalette** (Purple wand, ID: 22752)
+  - Sound 1: Wand
+  - Sound 2: Swoosh
+  - Sound 3: Sparkle
+
+### Home Assistant Integration (Optional)
+Full IoT control and monitoring:
+- **Controls**: Enable/disable system, adjust LED brightness, set cooldown time
+- **Sensors**: Last wand used, activation count, uptime, lid state
+- **Automations**: Schedule on/off times, brightness based on time of day, notifications
+
+See **[HOME_ASSISTANT_SETUP.md](HOME_ASSISTANT_SETUP.md)** for complete setup guide.
+
+### Visual Feedback
+- Cooldown indicator: First LED pulses gently during 5-second cooldown period
+- Character-specific colors displayed on full LED strip
+- Smooth fade effects on lid close
+
+## Technical Details
 - **DAC Output:** GPIO25 (ESP32 DAC Channel 1)
 - **Sample Rate:** 8000 Hz for tone generation
 - **Waveform:** Pure sine waves
-- **Memory Usage:** ~3KB total (vs 15KB+ for WAV files)
+- **Memory Usage:** ~3KB for audio (vs 15KB+ for WAV files)
+- **Debug Output:** Conditional compilation (can be disabled to save ~2KB flash)
 
 ## Converting Audio Files
 
@@ -94,7 +125,32 @@ lib/AudioControl/
 
 ## Additional Documentation
 
+- **[HOME_ASSISTANT_SETUP.md](HOME_ASSISTANT_SETUP.md)** - Complete guide to WiFi/MQTT/Home Assistant integration
+- **[IMPROVEMENTS_SUMMARY.md](IMPROVEMENTS_SUMMARY.md)** - Recent bug fixes and optimizations
 - `TONE_SOUNDS_GUIDE.md` - Detailed guide to tone-based audio system
 - `READY_TO_TEST.md` - Testing and evaluation guide
 - `.github/copilot-instructions.md` - AI coding agent context
 - `docs/archive/` - Historical documentation (WAV playback attempts, hardware fixes, etc.)
+
+## Recent Updates
+
+### Sound Variation System ✅
+- Each wand now plays through 3 different sounds
+- Sounds rotate automatically on each activation
+- Prevents repetitiveness and adds variety
+
+### Home Assistant Integration ✅  
+- Full WiFi/MQTT connectivity
+- Remote control of system enable/disable, brightness, cooldown time
+- Real-time sensors for wand activity, activation count, uptime
+- Automatic Home Assistant discovery
+- Supports automations and notifications
+
+### Bug Fixes & Optimizations ✅
+- Added IR decode error handling
+- Fixed power spike protection (50ms delay)
+- Conditional debug output system (saves ~2KB when disabled)
+- Extracted all magic numbers to named constants
+- Added cooldown visual feedback (LED pulse)
+
+See `IMPROVEMENTS_SUMMARY.md` for complete details.
