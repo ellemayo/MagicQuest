@@ -13,6 +13,8 @@ extern bool lid_is_open; // track if lid is currently open
 extern unsigned long last_lid_open_time; // track when lid was last opened
 
 void setup_servo();
+void open_lid();  // Open the lid (move to position 0)
+void close_lid(); // Close the lid (move to position 180) and fade out LEDs
 bool toggle_lid();
 void check_auto_close(); // Check if lid should auto-close
 

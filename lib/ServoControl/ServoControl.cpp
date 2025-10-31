@@ -20,27 +20,52 @@ void setup_servo() {
   myservo.write(servo_pos);
 }
 
-bool toggle_lid() {
+// Open the lid (move from position 180 to 0)
+void open_lid() {
   if (servo_pos == 0) {
-    // Lid is closed, open it
-    for (servo_pos = 0; servo_pos < 180; servo_pos += 1) { // goes from 0 degrees to 180 degrees
-      // in steps of 1 degree
-      Serial.println(servo_pos);
-      myservo.write(servo_pos);              // tell servo to go to position in variable 'pos'
-      delay(15);                       // waits 15 ms for the servo to reach the position
-    }
-    servo_pos = 180; // Ensure we end at exactly 180
-    lid_is_open = false; // Position 180 is closed
+    Serial.println("Lid is already open");
+    return; // Already open
+  }
+  
+  Serial.println("Opening lid...");
+  for (servo_pos = 180; servo_pos > 0; servo_pos -= 1) {
+    myservo.write(servo_pos);
+    delay(15);
+  }
+  servo_pos = 0;
+  lid_is_open = true;
+  last_lid_open_time = millis(); // Record when we opened the lid
+  Serial.println("Lid opened");
+}
+
+// Close the lid (move from position 0 to 180) and fade out LEDs
+void close_lid() {
+  if (servo_pos == 180) {
+    Serial.println("Lid is already closed");
+    return; // Already closed
+  }
+  
+  Serial.println("Closing lid...");
+  for (servo_pos = 0; servo_pos < 180; servo_pos += 1) {
+    myservo.write(servo_pos);
+    delay(15);
+  }
+  servo_pos = 180;
+  lid_is_open = false;
+  Serial.println("Lid closed");
+  
+  // Fade out the LEDs after lid is closed
+  delay(100); // Small pause after lid closes
+  fade_out_leds();
+}
+
+bool toggle_lid() {
+  if (lid_is_open) {
+    // Lid is open, close it
+    close_lid();
   } else {
-    // Lid is open (or at position 180), close it (move to 0)
-    for (servo_pos = 180; servo_pos > 0; servo_pos -= 1) { // goes from 180 degrees to 0 degrees
-      Serial.println(servo_pos);
-      myservo.write(servo_pos);              // tell servo to go to position in variable 'pos'
-      delay(15);                       // waits 15 ms for the servo to reach the position
-    }
-    servo_pos = 0; // Ensure we end at exactly 0
-    lid_is_open = true; // Position 0 is open
-    last_lid_open_time = millis(); // Record when we opened the lid
+    // Lid is closed, open it
+    open_lid();
   }
   
   return lid_is_open;
@@ -50,17 +75,6 @@ bool toggle_lid() {
 void check_auto_close() {
   if (lid_is_open && (millis() - last_lid_open_time >= AUTO_CLOSE_TIMEOUT)) {
     Serial.println("Auto-closing lid after inactivity timeout");
-    // Close the lid first (move from 0 to 180)
-    for (servo_pos = 0; servo_pos < 180; servo_pos += 1) {
-      Serial.println(servo_pos);
-      myservo.write(servo_pos);
-      delay(15);
-    }
-    servo_pos = 180;
-    lid_is_open = false;
-    
-    // Now fade out the LEDs after lid is closed
-    delay(100); // Small pause after lid closes
-    fade_out_leds();
+    close_lid(); // This will close the lid and fade out LEDs
   }
 }
