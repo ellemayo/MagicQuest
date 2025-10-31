@@ -6,10 +6,10 @@
 
 #define IR_RECEIVE_PIN 14
 
-// Kids Wands
-#define WAND_AUGUST 20451
-#define WAND_OPHELIA 22171
-#define WAND_EVALETTE 22752
+// Wand IDs
+#define WAND_1 20451
+#define WAND_2 22171
+#define WAND_3 22752
 
 // MagiQuest protocol for IR
 #define MAGIQUEST_PERIOD     1150

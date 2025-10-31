@@ -92,22 +92,6 @@ void play_spell_sound() {
   play_sparkle_tones();  // Using tone version to save space
 }
 
-// Specific sounds for each wand - using tone-based versions
-void play_august_sound() {
-  Serial.println("Playing August's sound (Blue Magic)");
-  play_chimes_tones();
-}
-
-void play_ophelia_sound() {
-  Serial.println("Playing Ophelia's sound (Green Magic)");
-  play_sparkle_tones();
-}
-
-void play_evalette_sound() {
-  Serial.println("Playing Evalette's sound (Purple Magic)");
-  play_wand_tones();
-}
-
 void play_startup_sound() {
   Serial.println("Playing startup sound");
   play_swoosh_tones();

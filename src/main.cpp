@@ -12,6 +12,22 @@
 const unsigned long COOLDOWN_PERIOD = 5000; // 5 seconds in milliseconds
 unsigned long last_activation = 0;
 
+// Wand configuration structure
+struct WandConfig {
+  uint32_t wand_id;
+  CRGB led_color;
+  void (*sound_function)();
+};
+
+// Centralized wand configurations
+const WandConfig WAND_CONFIGS[] = {
+  { WAND_1, CRGB::Blue,   play_chimes_tones  },
+  { WAND_2, CRGB::Green,  play_sparkle_tones },
+  { WAND_3, CRGB::Purple, play_wand_tones    }
+};
+
+const int NUM_WANDS = sizeof(WAND_CONFIGS) / sizeof(WAND_CONFIGS[0]);
+
 void setup() {
 
   // Let's use comms for debug
@@ -54,30 +70,29 @@ void loop() {
   
   // Check if enough time has passed since last activation (applies to all wands)
   if (wand_id != 0 && current_time - last_activation >= COOLDOWN_PERIOD) {
-    switch (wand_id)
-    {
-      case WAND_AUGUST:
-        Serial.println("August's wand activated!");
-        set_color(CRGB::Blue);
+    // Search for matching wand configuration
+    bool wand_found = false;
+    for (int i = 0; i < NUM_WANDS; i++) {
+      if (wand_id == WAND_CONFIGS[i].wand_id) {
+        Serial.print("Wand activated (ID: ");
+        Serial.print(wand_id);
+        Serial.println(")");
+        
+        set_color(WAND_CONFIGS[i].led_color);
         delay(5);  // Small delay before servo movement to prevent power spike
-        play_august_sound();  // Specific sound for August's wand
+        WAND_CONFIGS[i].sound_function();
         toggle_lid();
+        
+        wand_found = true;
         break;
-      case WAND_OPHELIA:
-        Serial.println("Ophelia's wand activated!");
-        set_color(CRGB::Green);
-        delay(5);  // Small delay before servo movement to prevent power spike
-        play_ophelia_sound();  // Specific sound for Ophelia's wand
-        toggle_lid();
-        break;
-      case WAND_EVALETTE:
-        Serial.println("Evalette's wand activated!");
-        set_color(CRGB::Purple);
-        delay(5);  // Small delay before servo movement to prevent power spike
-        play_evalette_sound();  // Specific sound for Evalette's wand
-        toggle_lid();
-        break;
+      }
     }
+    
+    if (!wand_found) {
+      Serial.print("Unknown wand ID: ");
+      Serial.println(wand_id);
+    }
+    
     last_activation = current_time; // Update last activation time for any wand
   } else if (wand_id != 0) {
     Serial.println("Wand on cooldown - ignoring");
