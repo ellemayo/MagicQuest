@@ -1,6 +1,7 @@
 
 
 #include <LEDControl.h>
+#include <DebugConfig.h>
 
 CRGB leds[NUM_LEDS];
 
@@ -8,8 +9,8 @@ void setup_leds() {
   // Register LEDS
   //FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);  // GRB ordering is assumed
   FastLED.addLeds<WS2812B, DATA_PIN, GRB>(leds, NUM_LEDS);  // GRB ordering is typical
-  FastLED.setMaxPowerInVoltsAndMilliamps(5, 200);  // Reduced from 400mA to 200mA
-  FastLED.setBrightness(10);  // Reduced from 20 to 10 (50% dimmer)
+  FastLED.setMaxPowerInVoltsAndMilliamps(LED_MAX_VOLTAGE, LED_MAX_MILLIAMPS);
+  FastLED.setBrightness(LED_DEFAULT_BRIGHTNESS);
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   FastLED.show();
@@ -24,7 +25,7 @@ bool set_color(CRGB color) {
 
 // Startup light sequence - magical power-on animation
 void startup_light_sequence() {
-  Serial.println("Starting LED startup sequence");
+  DEBUG_PRINTLN("Starting LED startup sequence");
   
   // Turn off all LEDs first
   fill_solid(leds, NUM_LEDS, CRGB::Black);
@@ -58,7 +59,7 @@ void startup_light_sequence() {
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   FastLED.show();
   
-  Serial.println("LED startup sequence complete");
+  DEBUG_PRINTLN("LED startup sequence complete");
 }
 
 // Turn off all LEDs
@@ -75,11 +76,45 @@ void fade_out_leds() {
   for (int brightness = current_brightness; brightness >= 0; brightness -= 1) {
     FastLED.setBrightness(brightness);
     FastLED.show();
-    delay(20); // 20ms per step for smooth fade
+    delay(LED_FADE_STEP_DELAY);
   }
   
   // Turn off LEDs and restore original brightness
   fill_solid(leds, NUM_LEDS, CRGB::Black);
-  FastLED.setBrightness(10); // Restore to default brightness
+  FastLED.setBrightness(LED_DEFAULT_BRIGHTNESS);
   FastLED.show();
+}
+
+// Subtle pulse effect for cooldown - non-blocking
+void cooldown_pulse() {
+  static unsigned long last_pulse = 0;
+  static uint8_t pulse_brightness = 0;
+  static bool pulse_direction = true;  // true = getting brighter, false = getting dimmer
+  
+  unsigned long current_time = millis();
+  
+  // Update pulse every 30ms for smooth animation
+  if (current_time - last_pulse >= 30) {
+    last_pulse = current_time;
+    
+    // Adjust brightness
+    if (pulse_direction) {
+      pulse_brightness += 3;
+      if (pulse_brightness >= 30) {
+        pulse_direction = false;
+      }
+    } else {
+      if (pulse_brightness <= 3) {
+        pulse_brightness = 0;
+        pulse_direction = true;
+      } else {
+        pulse_brightness -= 3;
+      }
+    }
+    
+    // Show subtle white pulse on first LED only
+    leds[0] = CRGB::White;
+    FastLED.setBrightness(pulse_brightness);
+    FastLED.show();
+  }
 }

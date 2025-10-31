@@ -1,5 +1,6 @@
 
 #include <AudioControl.h>
+#include <DebugConfig.h>
 // #include "sounds/AllSounds.h"  // Commented out to save flash space (uses ~15KB)
 #include "sounds/AllSoundsTones.h"  // Using tone-based sounds instead (uses ~3KB)
 
@@ -9,7 +10,7 @@ void setup_audio() {
   dac_output_enable(DAC_CHANNEL_1);
   // Set to neutral/silence level immediately to prevent buzzing
   dac_output_voltage(DAC_CHANNEL_1, 128);
-  Serial.println("Audio DAC initialized on GPIO25 - silence set");
+  DEBUG_PRINTLN("Audio DAC initialized on GPIO25 - silence set");
 }
 
 void play_tone(int frequency, int duration) {
@@ -33,11 +34,11 @@ void play_tone(int frequency, int duration) {
 }
 
 void play_audio_data(const unsigned char* audio_data, unsigned int length, unsigned int sample_rate) {
-  Serial.print("Playing audio: ");
-  Serial.print(length);
-  Serial.print(" samples @ ");
-  Serial.print(sample_rate);
-  Serial.println(" Hz");
+  DEBUG_PRINT("Playing audio: ");
+  DEBUG_PRINT(length);
+  DEBUG_PRINT(" samples @ ");
+  DEBUG_PRINT(sample_rate);
+  DEBUG_PRINTLN(" Hz");
   
   // Calculate precise timing
   unsigned long start_time = micros();
@@ -64,9 +65,9 @@ void play_audio_data(const unsigned char* audio_data, unsigned int length, unsig
   dac_output_voltage(DAC_CHANNEL_1, 128);
   
   float duration_ms = (micros() - start_time) / 1000.0;
-  Serial.print("Playback complete: ");
-  Serial.print(duration_ms, 1);
-  Serial.println(" ms");
+  DEBUG_PRINT("Playback complete: ");
+  DEBUG_PRINT(duration_ms, 1);
+  DEBUG_PRINTLN(" ms");
 }
 
 // Simplified audio playback using AudioData struct
@@ -76,24 +77,24 @@ void play_audio(const AudioData& audio) {
 
 // Legacy functions - simplified to use tones
 bool play_sound() {
-  Serial.println("Playing magical sound");
+  DEBUG_PRINTLN("Playing magical sound");
   play_sparkle_tones();  // Using tone version to save space
   return true;
 }
 
 // Function to play different sounds for different wands
 void play_wand_sound() {
-  Serial.println("Playing wand activation sound");
+  DEBUG_PRINTLN("Playing wand activation sound");
   play_wand_tones();  // Using tone version to save space
 }
 
 void play_spell_sound() {
-  Serial.println("Playing spell sound");
+  DEBUG_PRINTLN("Playing spell sound");
   play_sparkle_tones();  // Using tone version to save space
 }
 
 void play_startup_sound() {
-  Serial.println("Playing startup sound");
+  DEBUG_PRINTLN("Playing startup sound");
   play_swoosh_tones();
 }
 

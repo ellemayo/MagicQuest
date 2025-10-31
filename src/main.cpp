@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <DebugConfig.h>
 
 #include <IRControl.h>
 #include <LEDControl.h>
@@ -8,8 +9,13 @@
 // Note: WAV files removed to save flash space
 // Using tone-based sounds instead (see TONE_SOUNDS_GUIDE.md)
 
+// Timing constants
+const unsigned long COOLDOWN_PERIOD = 5000;        // 5 seconds cooldown between activations
+const unsigned long STARTUP_LIGHT_DELAY = 500;     // Delay between startup light and sound
+const unsigned long POWER_SETTLE_DELAY = 50;       // Delay after LEDs before servo to prevent brownout
+const unsigned long MAIN_LOOP_DELAY = 100;         // Main loop iteration delay
+
 // Cooldown management - prevent activations too close together
-const unsigned long COOLDOWN_PERIOD = 5000; // 5 seconds in milliseconds
 unsigned long last_activation = 0;
 
 // Wand configuration structure
@@ -37,7 +43,7 @@ void setup() {
     ;
   }
 
-  Serial.println("Comms enabled - beginning sensing");
+  DEBUG_PRINTLN("Comms enabled - beginning sensing");
 
   // Connect IR receiver
   setup_ir();
@@ -52,12 +58,12 @@ void setup() {
   setup_audio();
   
   // Startup sequence - lights and sound
-  Serial.println("Starting magical startup sequence...");
+  DEBUG_PRINTLN("Starting magical startup sequence...");
   startup_light_sequence();
-  delay(500); // Small pause between light and sound
+  delay(STARTUP_LIGHT_DELAY);
   play_startup_sound();
   
-  Serial.println("MagiQuest system ready!");
+  DEBUG_PRINTLN("MagiQuest system ready!");
 }
 
 void loop() {
@@ -74,12 +80,12 @@ void loop() {
     bool wand_found = false;
     for (int i = 0; i < NUM_WANDS; i++) {
       if (wand_id == WAND_CONFIGS[i].wand_id) {
-        Serial.print("Wand activated (ID: ");
-        Serial.print(wand_id);
-        Serial.println(")");
+        DEBUG_PRINT("Wand activated (ID: ");
+        DEBUG_PRINT(wand_id);
+        DEBUG_PRINTLN(")");
         
         set_color(WAND_CONFIGS[i].led_color);
-        delay(5);  // Small delay before servo movement to prevent power spike
+        delay(POWER_SETTLE_DELAY);
         WAND_CONFIGS[i].sound_function();
         toggle_lid();
         
@@ -89,18 +95,23 @@ void loop() {
     }
     
     if (!wand_found) {
-      Serial.print("Unknown wand ID: ");
-      Serial.println(wand_id);
+      DEBUG_PRINT("Unknown wand ID: ");
+      DEBUG_PRINTLN(wand_id);
     }
     
     last_activation = current_time; // Update last activation time for any wand
   } else if (wand_id != 0) {
-    Serial.println("Wand on cooldown - ignoring");
+    DEBUG_PRINTLN("Wand on cooldown - ignoring");
+  }
+  
+  // Show cooldown visual feedback if in cooldown period
+  if (current_time - last_activation < COOLDOWN_PERIOD && last_activation > 0) {
+    cooldown_pulse();
   }
   
   // Check if lid should auto-close
   check_auto_close();
   
   // wait a bit, and then back to receiving and decoding
-  delay(100);
+  delay(MAIN_LOOP_DELAY);
 }

@@ -2,6 +2,7 @@
 
 #include <ServoControl.h>
 #include <LEDControl.h>
+#include <DebugConfig.h>
 
 int servo_pos = 180;
 Servo myservo;  // create servo object to control a servo
@@ -23,39 +24,39 @@ void setup_servo() {
 // Open the lid (move from position 180 to 0)
 void open_lid() {
   if (servo_pos == 0) {
-    Serial.println("Lid is already open");
+    DEBUG_PRINTLN("Lid is already open");
     return; // Already open
   }
   
-  Serial.println("Opening lid...");
+  DEBUG_PRINTLN("Opening lid...");
   for (servo_pos = 180; servo_pos > 0; servo_pos -= 1) {
     myservo.write(servo_pos);
-    delay(15);
+    delay(SERVO_STEP_DELAY);
   }
   servo_pos = 0;
   lid_is_open = true;
   last_lid_open_time = millis(); // Record when we opened the lid
-  Serial.println("Lid opened");
+  DEBUG_PRINTLN("Lid opened");
 }
 
 // Close the lid (move from position 0 to 180) and fade out LEDs
 void close_lid() {
   if (servo_pos == 180) {
-    Serial.println("Lid is already closed");
+    DEBUG_PRINTLN("Lid is already closed");
     return; // Already closed
   }
   
-  Serial.println("Closing lid...");
+  DEBUG_PRINTLN("Closing lid...");
   for (servo_pos = 0; servo_pos < 180; servo_pos += 1) {
     myservo.write(servo_pos);
-    delay(15);
+    delay(SERVO_STEP_DELAY);
   }
   servo_pos = 180;
   lid_is_open = false;
-  Serial.println("Lid closed");
+  DEBUG_PRINTLN("Lid closed");
   
   // Fade out the LEDs after lid is closed
-  delay(100); // Small pause after lid closes
+  delay(SERVO_CLOSE_PAUSE);
   fade_out_leds();
 }
 
@@ -74,7 +75,7 @@ bool toggle_lid() {
 // Check if lid should auto-close and turn off lights
 void check_auto_close() {
   if (lid_is_open && (millis() - last_lid_open_time >= AUTO_CLOSE_TIMEOUT)) {
-    Serial.println("Auto-closing lid after inactivity timeout");
+    DEBUG_PRINTLN("Auto-closing lid after inactivity timeout");
     close_lid(); // This will close the lid and fade out LEDs
   }
 }

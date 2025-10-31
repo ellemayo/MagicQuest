@@ -2,10 +2,14 @@
 #define SERVO_CONTROL_H
 
 #include <ESP32Servo.h>
+
+// Pin definitions
 #define SERVO_PIN 18
 
-// Auto-close timeout in milliseconds (15 seconds)
-#define AUTO_CLOSE_TIMEOUT 15000
+// Timing constants
+#define AUTO_CLOSE_TIMEOUT 15000  // Auto-close timeout in milliseconds (15 seconds)
+#define SERVO_STEP_DELAY 15       // Delay per servo degree movement (ms)
+#define SERVO_CLOSE_PAUSE 100     // Pause after lid closes before LED fade (ms)
 
 extern Servo myservo;  // create servo object to control a servo
 extern int servo_pos;    // variable to store the servo position

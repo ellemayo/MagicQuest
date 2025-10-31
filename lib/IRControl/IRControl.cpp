@@ -1,5 +1,6 @@
 #include <IRControl.h>
 #include <IRremote.hpp>  // Include the full IRremote library only in the .cpp file
+#include <DebugConfig.h>
 
 // Define the global variable here (declared as extern in the header)
 magiquest data;
@@ -21,13 +22,18 @@ uint32_t loop_ir() {
  
     // translate the bit stream into something we can use
     // to understand a MagiQuest wand
-    decodeMagiQuest(&data);
-    wand_id = data.cmd.wand_id;
-
-    Serial.print("wand_id: ");
-    Serial.println(data.cmd.wand_id);
-    //Serial.print("magnitude: ");
-    //Serial.println(data.cmd.magnitude);
+    if (decodeMagiQuest(&data) == DECODED) {
+      wand_id = data.cmd.wand_id;
+      
+      DEBUG_PRINT("wand_id: ");
+      DEBUG_PRINTLN(data.cmd.wand_id);
+      //DEBUG_PRINT("magnitude: ");
+      //DEBUG_PRINTLN(data.cmd.magnitude);
+    } else {
+      // Invalid IR signal - explicitly clear wand_id
+      DEBUG_PRINTLN("IR decode error - invalid MagiQuest signal");
+      wand_id = 0;
+    }
 
     // keep receiving data 
     IrReceiver.resume(); 
