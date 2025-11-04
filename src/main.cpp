@@ -51,11 +51,14 @@ const int NUM_WANDS = sizeof(WAND_CONFIGS) / sizeof(WAND_CONFIGS[0]);
 
 void setup() {
 
-  // Let's use comms for debug
+  // Initialize Serial for debugging
   Serial.begin(115200);
   
-  while (!Serial) {
-    ;
+  // Wait for Serial connection, but with a timeout for standalone operation
+  // This allows the ESP32 to work without USB connection
+  unsigned long serialTimeout = millis() + 2000;  // 2 second timeout
+  while (!Serial && millis() < serialTimeout) {
+    delay(10);  // Small delay to prevent tight loop
   }
 
   DEBUG_PRINTLN("Comms enabled - beginning sensing");
