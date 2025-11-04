@@ -41,13 +41,18 @@ bool setup_audio_dfplayer() {
   
   DEBUG_PRINTLN("DFPlayer Mini initialized successfully!");
   
+  // Wait a bit before configuring to ensure DFPlayer is stable
+  delay(200);
+  
   // Set default volume
   myDFPlayer.volume(current_volume);
+  delay(50);  // Allow command to process
   DEBUG_PRINT("Volume set to: ");
   DEBUG_PRINTLN(current_volume);
   
   // Set equalizer (0=Normal, 1=Pop, 2=Rock, 3=Jazz, 4=Classic, 5=Bass)
   myDFPlayer.EQ(0);  // Normal EQ
+  delay(50);  // Allow command to process
   
   // Set output device to SD card
   myDFPlayer.outputDevice(DFPLAYER_DEVICE_SD);
@@ -142,7 +147,13 @@ bool play_sound_file(uint8_t file_number) {
   DEBUG_PRINT("Playing file: ");
   DEBUG_PRINTLN(file_number);
   
+  // Send play command
   myDFPlayer.play(file_number);
+  
+  // CRITICAL: Add delay to allow DFPlayer to buffer audio data
+  // Without this delay, playback can stutter at the start
+  // 100-150ms allows the DFPlayer to read from SD card and fill its buffer
+  delay(100);
   
   // Note: DFPlayer often sends status messages (like type 11) after play commands
   // These are not errors - they're informational. We'll let the main error handler

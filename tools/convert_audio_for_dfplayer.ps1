@@ -29,12 +29,15 @@ foreach ($file in $wavFiles) {
     
     Write-Host "Converting $($file.Name) to MP3..."
     
-    # Use ffmpeg to convert WAV to MP3
+    # Use ffmpeg to convert WAV to MP3 with DFPlayer-optimized settings
     # -ar 44100: Set audio sample rate to 44.1kHz (DFPlayer compatible)
-    # -b:a 128k: Set audio bitrate to 128kbps (Constant Bit Rate)
     # -ac 1: Convert to mono (reduces file size, DFPlayer works better with mono)
+    # -b:a 128k: Set audio bitrate to 128kbps (Constant Bit Rate)
+    # -codec:a libmp3lame: Use LAME encoder for better quality
+    # -write_xing 0: Disable Xing header (can cause delays on some DFPlayer clones)
+    # -id3v2_version 0: Disable ID3v2 tags (DFPlayer doesn't need them, reduces file size)
     # -y: Overwrite output file if it exists
-    ffmpeg -i $file.FullName -ar 44100 -ac 1 -b:a 128k -y $outputFile 2>&1 | Out-Null
+    ffmpeg -i $file.FullName -ar 44100 -ac 1 -b:a 128k -codec:a libmp3lame -write_xing 0 -id3v2_version 0 -y $outputFile 2>&1 | Out-Null
     
     if ($LASTEXITCODE -ne 0) {
         Write-Error "ffmpeg failed to convert $($file.Name)."

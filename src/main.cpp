@@ -143,6 +143,10 @@ void loop() {
         uint8_t sound_file = WAND_CONFIGS[i].sound_files[WAND_CONFIGS[i].current_sound_index];
         play_sound_file(sound_file);
         
+        // Wait for audio to stabilize before servo movement
+        // This prevents electrical noise from servo affecting audio playback
+        delay(AUDIO_SETTLE_DELAY);
+        
         // Rotate to next sound for next activation
         WAND_CONFIGS[i].current_sound_index = 
           (WAND_CONFIGS[i].current_sound_index + 1) % WAND_CONFIGS[i].num_sounds;
