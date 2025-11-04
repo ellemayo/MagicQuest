@@ -13,23 +13,25 @@ if (Test-Path $DestDir) {
     New-Item -ItemType Directory -Path $DestDir | Out-Null
 }
 
-# Find all .wav files, excluding '-min' files
-$wavFiles = Get-ChildItem -Path $SourceDir -Filter "*.wav" | Where-Object { $_.Name -notlike "*-min.wav" }
+# Find all audio files (WAV and MP3), excluding '-min' files
+$audioFiles = @()
+$audioFiles += Get-ChildItem -Path $SourceDir -Filter "*.wav" | Where-Object { $_.Name -notlike "*-min.wav" }
+$audioFiles += Get-ChildItem -Path $SourceDir -Filter "*.mp3"
 
-if ($wavFiles.Count -eq 0) {
-    Write-Host "No .wav files found in $SourceDir to convert."
+if ($audioFiles.Count -eq 0) {
+    Write-Host "No audio files found in $SourceDir to convert."
     exit
 }
 
-Write-Host "Found $($wavFiles.Count) .wav files to convert."
+Write-Host "Found $($audioFiles.Count) audio files to convert."
 
-foreach ($file in $wavFiles) {
+foreach ($file in $audioFiles) {
     $baseName = $file.BaseName
     $outputFile = Join-Path $DestDir "$($baseName).mp3"
     
     Write-Host "Converting $($file.Name) to MP3..."
     
-    # Use ffmpeg to convert WAV to MP3 with DFPlayer-optimized settings
+    # Use ffmpeg to convert audio to MP3 with DFPlayer-optimized settings
     # -ar 44100: Set audio sample rate to 44.1kHz (DFPlayer compatible)
     # -ac 1: Convert to mono (reduces file size, DFPlayer works better with mono)
     # -b:a 128k: Set audio bitrate to 128kbps (Constant Bit Rate)

@@ -31,19 +31,19 @@ struct WandConfig {
 
 // Centralized wand configurations with sound variations
 WandConfig WAND_CONFIGS[] = {
-  // August (Blue wand) - Mystical bell-like sounds
+  // Wand 1 (Blue - August) - Mystical and magical sounds
   { WAND_1, CRGB::Blue, 
-    { SOUND_CHIMES, SOUND_SWOOSH, SOUND_BOX_OPENING }, 
+    { SOUND_CHIMES, SOUND_MAGIC_SPELL, SOUND_WIND_MAGIC }, 
     3, 0 },
   
-  // Ophelia (Green wand) - Nature/sparkle sounds
+  // Wand 2 (Green - Ophelia) - Nature and healing sounds
   { WAND_2, CRGB::Green, 
-    { SOUND_SPARKLE, SOUND_WAND, SOUND_CHIMES }, 
+    { SOUND_SPARKLE, SOUND_HEALING_MAGIC, SOUND_HEALING_MAGIC_2 }, 
     3, 0 },
   
-  // Evalette (Purple wand) - Powerful magical sounds
+  // Wand 3 (Purple - Evalette) - Powerful spell sounds
   { WAND_3, CRGB::Purple, 
-    { SOUND_WAND, SOUND_SWOOSH, SOUND_SPARKLE }, 
+    { SOUND_FIRE_MAGIC, SOUND_MAGIC_SPELL_2, SOUND_MAGIC_WAND }, 
     3, 0 }
 };
 

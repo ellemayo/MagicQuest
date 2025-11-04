@@ -14,19 +14,33 @@
 // Currently using root directory (no folders)
 //
 // File order based on alphabetical sorting:
-// 0001_box_closing.mp3  -> Track 1
-// 0002_box_opening.mp3  -> Track 2
-// 0003_chimes.mp3       -> Track 3
-// 0004_sparkle.mp3      -> Track 4
-// 0005_swoosh.mp3       -> Track 5
-// 0006_wand.mp3         -> Track 6
+// 0001_box_closing.mp3      -> Track 1
+// 0002_box_opening.mp3      -> Track 2
+// 0003_chimes.mp3           -> Track 3
+// 0004_fire-magic.mp3       -> Track 4
+// 0005_healing-magic.mp3    -> Track 5
+// 0006_healing-magic-2.mp3  -> Track 6
+// 0007_magic-spell.mp3      -> Track 7
+// 0008_magic-spell-2.mp3    -> Track 8
+// 0009_magic-wand.mp3       -> Track 9
+// 0010_sparkle.mp3          -> Track 10
+// 0011_swoosh.mp3           -> Track 11
+// 0012_wand.mp3             -> Track 12
+// 0013_wind-magic.mp3       -> Track 13
 enum SoundFile {
   SOUND_BOX_CLOSING = 1,
   SOUND_BOX_OPENING = 2,
   SOUND_CHIMES = 3,
-  SOUND_SPARKLE = 4,
-  SOUND_SWOOSH = 5,
-  SOUND_WAND = 6
+  SOUND_FIRE_MAGIC = 4,
+  SOUND_HEALING_MAGIC = 5,
+  SOUND_HEALING_MAGIC_2 = 6,
+  SOUND_MAGIC_SPELL = 7,
+  SOUND_MAGIC_SPELL_2 = 8,
+  SOUND_MAGIC_WAND = 9,
+  SOUND_SPARKLE = 10,
+  SOUND_SWOOSH = 11,
+  SOUND_WAND = 12,
+  SOUND_WIND_MAGIC = 13
 };
 
 // Volume settings (0-30)
