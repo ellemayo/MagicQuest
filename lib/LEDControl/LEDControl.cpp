@@ -86,6 +86,7 @@ void fade_out_leds() {
 }
 
 // Subtle pulse effect for cooldown - non-blocking
+// Pulses the LEDs at their current color (from last wand activation)
 void cooldown_pulse() {
   static unsigned long last_pulse = 0;
   static uint8_t pulse_brightness = 0;
@@ -112,8 +113,8 @@ void cooldown_pulse() {
       }
     }
     
-    // Show subtle white pulse on first LED only
-    leds[0] = CRGB::White;
+    // Keep LEDs at their current color, just adjust brightness
+    // This preserves the last wand's color during cooldown
     FastLED.setBrightness(pulse_brightness);
     FastLED.show();
   }
