@@ -27,13 +27,14 @@ foreach ($file in $wavFiles) {
     $baseName = $file.BaseName
     $outputFile = Join-Path $DestDir "$($baseName).mp3"
     
-    Write-Host "Converting $($file.Name) to $($outputFile)..."
+    Write-Host "Converting $($file.Name) to MP3..."
     
     # Use ffmpeg to convert WAV to MP3
-    # -ar 44100: Set audio sample rate to 44.1kHz
+    # -ar 44100: Set audio sample rate to 44.1kHz (DFPlayer compatible)
     # -b:a 128k: Set audio bitrate to 128kbps (Constant Bit Rate)
+    # -ac 1: Convert to mono (reduces file size, DFPlayer works better with mono)
     # -y: Overwrite output file if it exists
-    ffmpeg -i $file.FullName -ar 44100 -b:a 128k -y $outputFile
+    ffmpeg -i $file.FullName -ar 44100 -ac 1 -b:a 128k -y $outputFile 2>&1 | Out-Null
     
     if ($LASTEXITCODE -ne 0) {
         Write-Error "ffmpeg failed to convert $($file.Name)."

@@ -86,9 +86,9 @@ void setup() {
   startup_light_sequence();
   delay(STARTUP_LIGHT_DELAY);
   
-  // Play startup sound if DFPlayer is ready
+  // Play startup sound if DFPlayer is ready (using chimes as startup sound)
   if (dfplayer_is_ready()) {
-    play_sound_file(SOUND_STARTUP);
+    play_sound_file(SOUND_CHIMES);
   }
   
   DEBUG_PRINTLN("MagiQuest system ready!");

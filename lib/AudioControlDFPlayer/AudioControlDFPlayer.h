@@ -10,23 +10,23 @@
 
 // Audio file mapping
 // NOTE: DFPlayer Mini requires files to be numbered (0001.mp3, 0002.mp3, etc.)
-// You cannot use arbitrary filenames like "sparkle.mp3" - this is a hardware limitation
-// However, you can organize files in folders (01/, 02/, etc.) and play them by folder/file number
+// Files are sorted alphabetically by the prepare_sd_card.ps1 script
+// Currently using root directory (no folders)
 //
-// Two options:
-// Option 1: Root directory with numbered files (0001.mp3, 0002.mp3, etc.)
-// Option 2: Folders with numbered files (01/001.mp3, 01/002.mp3, 02/001.mp3, etc.)
-//
-// Currently using Option 1 (root directory)
+// File order based on alphabetical sorting:
+// 0001_box_closing.mp3  -> Track 1
+// 0002_box_opening.mp3  -> Track 2
+// 0003_chimes.mp3       -> Track 3
+// 0004_sparkle.mp3      -> Track 4
+// 0005_swoosh.mp3       -> Track 5
+// 0006_wand.mp3         -> Track 6
 enum SoundFile {
-  SOUND_STARTUP = 1,
-  SOUND_SPARKLE = 2,
+  SOUND_BOX_CLOSING = 1,
+  SOUND_BOX_OPENING = 2,
   SOUND_CHIMES = 3,
-  SOUND_WAND = 4,
+  SOUND_SPARKLE = 4,
   SOUND_SWOOSH = 5,
-  SOUND_BOX_OPENING = 6,
-  SOUND_BOX_CLOSING = 7,
-  SOUND_SPELL = 8
+  SOUND_WAND = 6
 };
 
 // Volume settings (0-30)
