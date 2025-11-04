@@ -6,6 +6,7 @@
 #include <ServoControl.h>
 #include <AudioControlDFPlayer.h>
 #include <HomeAssistantControl.h>
+#include <OTAControl.h>
 
 // Note: Now using DFPlayer Mini for high-quality SD card audio playback
 // Audio files must be on SD card as 0001.mp3, 0002.mp3, etc.
@@ -84,6 +85,9 @@ void setup() {
   // Home Assistant Setup (WiFi + MQTT)
   setup_home_assistant();
   
+  // OTA Setup (must be after WiFi is connected)
+  setup_ota();
+  
   // Startup sequence - lights and sound
   DEBUG_PRINTLN("Starting magical startup sequence...");
   startup_light_sequence();
@@ -98,6 +102,9 @@ void setup() {
 }
 
 void loop() {
+  
+  // Handle OTA update requests (must be called frequently)
+  loop_ota();
   
   // Process Home Assistant connection and commands
   loop_home_assistant();
