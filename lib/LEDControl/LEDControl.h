@@ -8,7 +8,7 @@
 #define DATA_PIN 3
 
 // LED brightness and timing constants
-#define LED_DEFAULT_BRIGHTNESS 10
+#define LED_DEFAULT_BRIGHTNESS 80
 #define LED_MAX_VOLTAGE 5
 #define LED_MAX_MILLIAMPS 200
 #define LED_FADE_STEP_DELAY 20  // Delay per brightness step during fade (ms)

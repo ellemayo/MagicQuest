@@ -33,7 +33,7 @@ void startup_light_sequence() {
   delay(200);
   
   // Rainbow sweep effect
-  for (int brightness = 0; brightness <= 50; brightness += 5) {
+  for (int brightness = 0; brightness <= 120; brightness += 10) {
     for (int i = 0; i < NUM_LEDS; i++) {
       leds[i] = CHSV(i * 255 / NUM_LEDS, 255, brightness);
     }
@@ -43,19 +43,19 @@ void startup_light_sequence() {
   
   // Fade to white and then to black
   fill_solid(leds, NUM_LEDS, CRGB::White);
-  FastLED.setBrightness(20);
+  FastLED.setBrightness(60);
   FastLED.show();
   delay(500);
   
   // Fade out
-  for (int brightness = 20; brightness >= 0; brightness -= 2) {
+  for (int brightness = 60; brightness >= 0; brightness -= 5) {
     FastLED.setBrightness(brightness);
     FastLED.show();
     delay(50);
   }
   
   // Set back to normal brightness and turn off
-  FastLED.setBrightness(10);
+  FastLED.setBrightness(LED_DEFAULT_BRIGHTNESS);
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   FastLED.show();
   
@@ -98,18 +98,18 @@ void cooldown_pulse() {
   if (current_time - last_pulse >= 30) {
     last_pulse = current_time;
     
-    // Adjust brightness
+    // Adjust brightness - pulse from 10 to 80
     if (pulse_direction) {
-      pulse_brightness += 3;
-      if (pulse_brightness >= 30) {
+      pulse_brightness += 5;
+      if (pulse_brightness >= 80) {
         pulse_direction = false;
       }
     } else {
-      if (pulse_brightness <= 3) {
-        pulse_brightness = 0;
+      if (pulse_brightness <= 10) {
+        pulse_brightness = 10;
         pulse_direction = true;
       } else {
-        pulse_brightness -= 3;
+        pulse_brightness -= 5;
       }
     }
     
