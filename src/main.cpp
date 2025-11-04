@@ -4,11 +4,11 @@
 #include <IRControl.h>
 #include <LEDControl.h>
 #include <ServoControl.h>
-#include <AudioControl.h>
+#include <AudioControlDFPlayer.h>
 #include <HomeAssistantControl.h>
 
-// Note: WAV files removed to save flash space
-// Using tone-based sounds instead (see TONE_SOUNDS_GUIDE.md)
+// Note: Now using DFPlayer Mini for high-quality SD card audio playback
+// Audio files must be on SD card as 0001.mp3, 0002.mp3, etc.
 
 // Timing constants
 const unsigned long COOLDOWN_PERIOD = 5000;        // 5 seconds cooldown between activations
@@ -23,7 +23,7 @@ unsigned long last_activation = 0;
 struct WandConfig {
   uint32_t wand_id;
   CRGB led_color;
-  void (*sound_functions[3])();  // Array of up to 3 sound variations
+  uint8_t sound_files[3];        // Array of up to 3 sound file numbers
   uint8_t num_sounds;            // Number of sounds available for this wand
   uint8_t current_sound_index;   // Current position in sound rotation
 };
@@ -32,17 +32,17 @@ struct WandConfig {
 WandConfig WAND_CONFIGS[] = {
   // August (Blue wand) - Mystical bell-like sounds
   { WAND_1, CRGB::Blue, 
-    { play_chimes_tones, play_swoosh_tones, play_box_opening_tones }, 
+    { SOUND_CHIMES, SOUND_SWOOSH, SOUND_BOX_OPENING }, 
     3, 0 },
   
   // Ophelia (Green wand) - Nature/sparkle sounds
   { WAND_2, CRGB::Green, 
-    { play_sparkle_tones, play_wand_tones, play_chimes_tones }, 
+    { SOUND_SPARKLE, SOUND_WAND, SOUND_CHIMES }, 
     3, 0 },
   
   // Evalette (Purple wand) - Powerful magical sounds
   { WAND_3, CRGB::Purple, 
-    { play_wand_tones, play_swoosh_tones, play_sparkle_tones }, 
+    { SOUND_WAND, SOUND_SWOOSH, SOUND_SPARKLE }, 
     3, 0 }
 };
 
@@ -68,8 +68,14 @@ void setup() {
   // Connect Servo
   setup_servo();
   
-  // Audio Setup (sets DAC to silence immediately)
-  setup_audio();
+  // Audio Setup (DFPlayer Mini with SD card)
+  if (!setup_audio_dfplayer()) {
+    DEBUG_PRINTLN("WARNING: DFPlayer Mini failed to initialize!");
+    DEBUG_PRINTLN("Check wiring and SD card. System will continue without audio.");
+  } else {
+    DEBUG_PRINTLN("DFPlayer Mini ready - audio system online");
+    set_volume(25);  // Set comfortable default volume
+  }
   
   // Home Assistant Setup (WiFi + MQTT)
   setup_home_assistant();
@@ -78,7 +84,11 @@ void setup() {
   DEBUG_PRINTLN("Starting magical startup sequence...");
   startup_light_sequence();
   delay(STARTUP_LIGHT_DELAY);
-  play_startup_sound();
+  
+  // Play startup sound if DFPlayer is ready
+  if (dfplayer_is_ready()) {
+    play_sound_file(SOUND_STARTUP);
+  }
   
   DEBUG_PRINTLN("MagiQuest system ready!");
 }
@@ -129,7 +139,8 @@ void loop() {
         delay(POWER_SETTLE_DELAY);
         
         // Play current sound variation
-        WAND_CONFIGS[i].sound_functions[WAND_CONFIGS[i].current_sound_index]();
+        uint8_t sound_file = WAND_CONFIGS[i].sound_files[WAND_CONFIGS[i].current_sound_index];
+        play_sound_file(sound_file);
         
         // Rotate to next sound for next activation
         WAND_CONFIGS[i].current_sound_index = 

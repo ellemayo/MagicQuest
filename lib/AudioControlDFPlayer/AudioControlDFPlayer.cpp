@@ -1,0 +1,248 @@
+#include "AudioControlDFPlayer.h"
+#include <DebugConfig.h>
+
+// Create Serial port for DFPlayer communication
+HardwareSerial DFPlayerSerial(2); // Use UART2
+
+// DFPlayer Mini object
+DFRobotDFPlayerMini myDFPlayer;
+
+// Current volume setting
+uint8_t current_volume = DEFAULT_VOLUME;
+
+// Status flags
+bool dfplayer_initialized = false;
+
+/**
+ * Initialize the DFPlayer Mini module
+ * Sets up serial communication and configures the player
+ */
+bool setup_audio_dfplayer() {
+  DEBUG_PRINTLN("Initializing DFPlayer Mini...");
+  
+  // Initialize serial communication with DFPlayer
+  DFPlayerSerial.begin(9600, SERIAL_8N1, DFPLAYER_RX_PIN, DFPLAYER_TX_PIN);
+  
+  // Give DFPlayer time to initialize
+  delay(1000);
+  
+  // Connect to DFPlayer
+  if (!myDFPlayer.begin(DFPlayerSerial, true, true)) {
+    DEBUG_PRINTLN("DFPlayer Mini initialization FAILED!");
+    DEBUG_PRINTLN("Check connections:");
+    DEBUG_PRINT("  RX Pin: "); DEBUG_PRINTLN(DFPLAYER_RX_PIN);
+    DEBUG_PRINT("  TX Pin: "); DEBUG_PRINTLN(DFPLAYER_TX_PIN);
+    DEBUG_PRINTLN("  VCC: 3.3-5V");
+    DEBUG_PRINTLN("  GND: GND");
+    DEBUG_PRINTLN("Verify SD card is inserted and formatted as FAT32");
+    return false;
+  }
+  
+  DEBUG_PRINTLN("DFPlayer Mini initialized successfully!");
+  
+  // Set default volume
+  myDFPlayer.volume(current_volume);
+  DEBUG_PRINT("Volume set to: ");
+  DEBUG_PRINTLN(current_volume);
+  
+  // Set equalizer (0=Normal, 1=Pop, 2=Rock, 3=Jazz, 4=Classic, 5=Bass)
+  myDFPlayer.EQ(0);  // Normal EQ
+  
+  // Set output device to SD card
+  myDFPlayer.outputDevice(DFPLAYER_DEVICE_SD);
+  
+  delay(200);
+  
+  // Get file count
+  int file_count = myDFPlayer.readFileCounts();
+  DEBUG_PRINT("Files on SD card: ");
+  DEBUG_PRINTLN(file_count);
+  
+  dfplayer_initialized = true;
+  return true;
+}
+
+/**
+ * Set playback volume
+ * @param volume Volume level (0-30)
+ */
+void set_volume(uint8_t volume) {
+  if (!dfplayer_initialized) {
+    DEBUG_PRINTLN("DFPlayer not initialized!");
+    return;
+  }
+  
+  if (volume > MAX_VOLUME) {
+    volume = MAX_VOLUME;
+  }
+  
+  current_volume = volume;
+  myDFPlayer.volume(current_volume);
+  
+  DEBUG_PRINT("Volume set to: ");
+  DEBUG_PRINTLN(current_volume);
+}
+
+/**
+ * Get current volume setting
+ * @return Current volume level (0-30)
+ */
+uint8_t get_volume() {
+  return current_volume;
+}
+
+/**
+ * Check if audio is currently playing
+ * @return true if playing, false if idle
+ */
+bool is_audio_playing() {
+  if (!dfplayer_initialized) return false;
+  
+  // DFPlayer Mini doesn't have a direct "is playing" status
+  // We can check by reading the state
+  int state = myDFPlayer.readState();
+  // State: 1=playing, 2=paused, 512=stopped
+  return (state == 1);
+}
+
+/**
+ * Stop current playback
+ */
+void stop_audio() {
+  if (!dfplayer_initialized) return;
+  
+  myDFPlayer.stop();
+  DEBUG_PRINTLN("Audio playback stopped");
+}
+
+/**
+ * Play a specific audio file from SD card
+ * @param file_number File number (1-based, e.g., 0001.mp3, 0002.mp3)
+ * @return true if successful, false otherwise
+ */
+bool play_sound_file(uint8_t file_number) {
+  if (!dfplayer_initialized) {
+    DEBUG_PRINTLN("DFPlayer not initialized!");
+    return false;
+  }
+  
+  DEBUG_PRINT("Playing file: ");
+  DEBUG_PRINTLN(file_number);
+  
+  myDFPlayer.play(file_number);
+  
+  // Check for errors
+  if (myDFPlayer.available()) {
+    print_dfplayer_detail(myDFPlayer.readType(), myDFPlayer.read());
+    return false;
+  }
+  
+  return true;
+}
+
+/**
+ * Play a specific audio file from a folder on SD card
+ * Allows better organization of audio files
+ * @param folder_number Folder number (01-99)
+ * @param file_number File number within folder (001-255)
+ * @return true if successful, false otherwise
+ */
+bool play_sound_from_folder(uint8_t folder_number, uint8_t file_number) {
+  if (!dfplayer_initialized) {
+    DEBUG_PRINTLN("DFPlayer not initialized!");
+    return false;
+  }
+  
+  DEBUG_PRINT("Playing folder ");
+  DEBUG_PRINT(folder_number);
+  DEBUG_PRINT(" file ");
+  DEBUG_PRINTLN(file_number);
+  
+  myDFPlayer.playFolder(folder_number, file_number);
+  
+  // Check for errors
+  if (myDFPlayer.available()) {
+    print_dfplayer_detail(myDFPlayer.readType(), myDFPlayer.read());
+    return false;
+  }
+  
+  return true;
+}
+
+/**
+ * Check if DFPlayer is ready
+ * @return true if initialized, false otherwise
+ */
+bool dfplayer_is_ready() {
+  return dfplayer_initialized;
+}
+
+/**
+ * Get number of files on SD card
+ * @return File count
+ */
+uint16_t get_file_count() {
+  if (!dfplayer_initialized) return 0;
+  return myDFPlayer.readFileCounts();
+}
+
+/**
+ * Print DFPlayer error/status messages
+ */
+void print_dfplayer_detail(uint8_t type, int value) {
+  switch (type) {
+    case TimeOut:
+      DEBUG_PRINTLN("DFPlayer: Time Out!");
+      break;
+    case WrongStack:
+      DEBUG_PRINTLN("DFPlayer: Wrong Stack!");
+      break;
+    case DFPlayerCardInserted:
+      DEBUG_PRINTLN("DFPlayer: Card Inserted!");
+      break;
+    case DFPlayerCardRemoved:
+      DEBUG_PRINTLN("DFPlayer: Card Removed!");
+      break;
+    case DFPlayerCardOnline:
+      DEBUG_PRINTLN("DFPlayer: Card Online!");
+      break;
+    case DFPlayerPlayFinished:
+      DEBUG_PRINT("DFPlayer: Finished playing file ");
+      DEBUG_PRINTLN(value);
+      break;
+    case DFPlayerError:
+      DEBUG_PRINT("DFPlayer Error: ");
+      switch (value) {
+        case Busy:
+          DEBUG_PRINTLN("Card not found");
+          break;
+        case Sleeping:
+          DEBUG_PRINTLN("Sleeping");
+          break;
+        case SerialWrongStack:
+          DEBUG_PRINTLN("Serial wrong stack");
+          break;
+        case CheckSumNotMatch:
+          DEBUG_PRINTLN("Checksum not match");
+          break;
+        case FileIndexOut:
+          DEBUG_PRINTLN("File index out of bounds");
+          break;
+        case FileMismatch:
+          DEBUG_PRINTLN("File mismatch");
+          break;
+        case Advertise:
+          DEBUG_PRINTLN("Advertise");
+          break;
+        default:
+          DEBUG_PRINT("Unknown error: ");
+          DEBUG_PRINTLN(value);
+          break;
+      }
+      break;
+    default:
+      DEBUG_PRINT("DFPlayer: Unknown message type ");
+      DEBUG_PRINTLN(type);
+      break;
+  }
+}
