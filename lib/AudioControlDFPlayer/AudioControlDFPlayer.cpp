@@ -23,8 +23,9 @@ bool setup_audio_dfplayer() {
   // Initialize serial communication with DFPlayer
   DFPlayerSerial.begin(9600, SERIAL_8N1, DFPLAYER_RX_PIN, DFPLAYER_TX_PIN);
   
-  // Give DFPlayer time to initialize
-  delay(1000);
+  // Give DFPlayer time to initialize and stabilize
+  // DFPlayer needs time to detect SD card and index files
+  delay(1500);
   
   // Connect to DFPlayer
   if (!myDFPlayer.begin(DFPlayerSerial, true, true)) {
@@ -51,7 +52,8 @@ bool setup_audio_dfplayer() {
   // Set output device to SD card
   myDFPlayer.outputDevice(DFPLAYER_DEVICE_SD);
   
-  delay(200);
+  // Give device more time to stabilize after configuration changes
+  delay(500);
   
   // Get file count
   int file_count = myDFPlayer.readFileCounts();
@@ -142,11 +144,9 @@ bool play_sound_file(uint8_t file_number) {
   
   myDFPlayer.play(file_number);
   
-  // Check for errors
-  if (myDFPlayer.available()) {
-    print_dfplayer_detail(myDFPlayer.readType(), myDFPlayer.read());
-    return false;
-  }
+  // Note: DFPlayer often sends status messages (like type 11) after play commands
+  // These are not errors - they're informational. We'll let the main error handler
+  // catch any real issues. Checking immediately after play() often gives false positives.
   
   return true;
 }
@@ -171,11 +171,7 @@ bool play_sound_from_folder(uint8_t folder_number, uint8_t file_number) {
   
   myDFPlayer.playFolder(folder_number, file_number);
   
-  // Check for errors
-  if (myDFPlayer.available()) {
-    print_dfplayer_detail(myDFPlayer.readType(), myDFPlayer.read());
-    return false;
-  }
+  // Note: Same as play_sound_file - don't check for "errors" immediately after playback
   
   return true;
 }
@@ -252,8 +248,15 @@ void print_dfplayer_detail(uint8_t type, int value) {
       }
       break;
     default:
-      DEBUG_PRINT("DFPlayer: Unknown message type ");
-      DEBUG_PRINTLN(type);
+      // Many DFPlayer clones send undocumented status messages (like type 11, 12, 13, etc.)
+      // These are typically benign status updates, not errors
+      // Only log them if debugging is needed
+      #ifdef DEBUG_DFPLAYER_MESSAGES
+      DEBUG_PRINT("DFPlayer: Undocumented message type ");
+      DEBUG_PRINT(type);
+      DEBUG_PRINT(" value: ");
+      DEBUG_PRINTLN(value);
+      #endif
       break;
   }
 }

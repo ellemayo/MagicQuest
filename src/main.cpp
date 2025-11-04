@@ -14,6 +14,7 @@
 const unsigned long COOLDOWN_PERIOD = 5000;        // 5 seconds cooldown between activations
 const unsigned long STARTUP_LIGHT_DELAY = 500;     // Delay between startup light and sound
 const unsigned long POWER_SETTLE_DELAY = 50;       // Delay after LEDs before servo to prevent brownout
+const unsigned long AUDIO_SETTLE_DELAY = 300;      // Delay after starting audio before servo (prevents audio glitches)
 const unsigned long MAIN_LOOP_DELAY = 100;         // Main loop iteration delay
 
 // Cooldown management - prevent activations too close together
@@ -74,7 +75,7 @@ void setup() {
     DEBUG_PRINTLN("Check wiring and SD card. System will continue without audio.");
   } else {
     DEBUG_PRINTLN("DFPlayer Mini ready - audio system online");
-    set_volume(25);  // Set comfortable default volume
+    set_volume(30);  // Set comfortable default volume
   }
   
   // Home Assistant Setup (WiFi + MQTT)
