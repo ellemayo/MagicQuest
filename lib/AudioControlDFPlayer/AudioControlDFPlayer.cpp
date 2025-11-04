@@ -58,6 +58,17 @@ bool setup_audio_dfplayer() {
   DEBUG_PRINT("Files on SD card: ");
   DEBUG_PRINTLN(file_count);
   
+  if (file_count <= 0 || file_count == -1) {
+    DEBUG_PRINTLN("WARNING: SD card read error or no files found!");
+    DEBUG_PRINTLN("Possible causes:");
+    DEBUG_PRINTLN("  - SD card not inserted");
+    DEBUG_PRINTLN("  - SD card not formatted as FAT32");
+    DEBUG_PRINTLN("  - No audio files on SD card");
+    DEBUG_PRINTLN("  - DFPlayer communication error");
+    DEBUG_PRINTLN("Audio playback may not work!");
+    // Don't return false - let system continue
+  }
+  
   dfplayer_initialized = true;
   return true;
 }

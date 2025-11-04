@@ -4,7 +4,11 @@
 #include <Arduino.h>
 // Forward declarations - don't include IRremote.hpp in header to avoid multiple definitions
 
-#define IR_RECEIVE_PIN 14
+// IR Receiver Pin Configuration
+// Default: GPIO14
+// If testing for damaged GPIO, try: 13, 15, 27, 26, 25, 33, 32
+// Avoid: 0,2,12,15 (strapping pins), 6-11 (flash), 34-39 (input-only)
+#define IR_RECEIVE_PIN 13
 
 // Wand IDs
 #define WAND_1 20451
