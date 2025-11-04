@@ -1,0 +1,45 @@
+# tools/convert_audio_for_dfplayer.ps1
+param(
+    [string]$SourceDir = ".\assets\audio",
+    [string]$DestDir = ".\assets\mp3_for_sd"
+)
+
+# Ensure the destination directory exists and is empty
+if (Test-Path $DestDir) {
+    Write-Host "Clearing destination directory: $DestDir"
+    Remove-Item "$DestDir\*" -Recurse -Force
+} else {
+    Write-Host "Creating destination directory: $DestDir"
+    New-Item -ItemType Directory -Path $DestDir | Out-Null
+}
+
+# Find all .wav files, excluding '-min' files
+$wavFiles = Get-ChildItem -Path $SourceDir -Filter "*.wav" | Where-Object { $_.Name -notlike "*-min.wav" }
+
+if ($wavFiles.Count -eq 0) {
+    Write-Host "No .wav files found in $SourceDir to convert."
+    exit
+}
+
+Write-Host "Found $($wavFiles.Count) .wav files to convert."
+
+foreach ($file in $wavFiles) {
+    $baseName = $file.BaseName
+    $outputFile = Join-Path $DestDir "$($baseName).mp3"
+    
+    Write-Host "Converting $($file.Name) to $($outputFile)..."
+    
+    # Use ffmpeg to convert WAV to MP3
+    # -ar 44100: Set audio sample rate to 44.1kHz
+    # -b:a 128k: Set audio bitrate to 128kbps (Constant Bit Rate)
+    # -y: Overwrite output file if it exists
+    ffmpeg -i $file.FullName -ar 44100 -b:a 128k -y $outputFile
+    
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "ffmpeg failed to convert $($file.Name)."
+    } else {
+        Write-Host "Successfully converted $($file.Name)."
+    }
+}
+
+Write-Host "Conversion complete. MP3 files are in $DestDir"
