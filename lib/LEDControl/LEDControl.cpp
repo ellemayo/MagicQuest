@@ -6,7 +6,10 @@
 CRGB leds[NUM_LEDS];
 
 void setup_leds() {
-  // Register LEDS
+  // Register LEDS with delay to ensure stable power
+  // Small delay helps when switching from USB to DC power
+  delay(50);
+  
   //FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);  // GRB ordering is assumed
   FastLED.addLeds<WS2812B, DATA_PIN, GRB>(leds, NUM_LEDS);  // GRB ordering is typical
   FastLED.setMaxPowerInVoltsAndMilliamps(LED_MAX_VOLTAGE, LED_MAX_MILLIAMPS);
@@ -14,6 +17,7 @@ void setup_leds() {
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   FastLED.show();
+  delay(10);  // Brief delay to ensure first show() completes
 }
 
 bool set_color(CRGB color) {

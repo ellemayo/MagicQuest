@@ -56,15 +56,21 @@ const int NUM_WANDS = sizeof(WAND_CONFIGS) / sizeof(WAND_CONFIGS[0]);
 
 void setup() {
 
-  // Initialize Serial for debugging
+  // Initialize Serial for debugging (non-blocking)
   Serial.begin(115200);
   
-  // Wait for Serial connection, but with a timeout for standalone operation
-  // This allows the ESP32 to work without USB connection
-  unsigned long serialTimeout = millis() + 2000;  // 2 second timeout
-  while (!Serial && millis() < serialTimeout) {
-    delay(10);  // Small delay to prevent tight loop
-  }
+  // CRITICAL: Initialize LEDs FIRST before anything else
+  // This provides immediate visual feedback that the device is booting
+  // Even if other components fail, users will see the LEDs working
+  setup_leds();
+  
+  // Show immediate visual feedback - system is alive!
+  fill_solid(leds, NUM_LEDS, CRGB::Blue);
+  FastLED.setBrightness(30);
+  FastLED.show();
+  
+  // Brief delay for Serial to stabilize (non-blocking, no wait)
+  delay(100);
 
   DEBUG_PRINTLN("\n=== MagiQuest Box Initializing ===");
   DEBUG_PRINT("Firmware Version: ");
@@ -76,9 +82,6 @@ void setup() {
 
   // Connect IR receiver
   setup_ir();
-
-  // Connect LEDS
-  setup_leds();
   
   // Connect Servo
   setup_servo();
@@ -93,16 +96,16 @@ void setup() {
     set_volume(30);  // Set comfortable default volume
   }
   
-  // Home Assistant Setup (WiFi + MQTT)
+  // Startup sequence - lights BEFORE WiFi to show system is alive
+  DEBUG_PRINTLN("Starting magical startup sequence...");
+  startup_light_sequence();
+  
+  // Home Assistant Setup (WiFi + MQTT) - done AFTER LED sequence
+  // This way users see LEDs even if WiFi is slow/unavailable
   setup_home_assistant();
   
   // OTA Setup (must be after WiFi is connected)
   setup_ota();
-  
-  // Startup sequence - lights and sound (non-blocking)
-  DEBUG_PRINTLN("Starting magical startup sequence...");
-  startup_light_sequence();
-  // Removed blocking delay here
   
   // Play startup sound if DFPlayer is ready (using chimes as startup sound)
   if (dfplayer_is_ready()) {
