@@ -8,6 +8,10 @@
 #include <HomeAssistantControl.h>
 #include <OTAControl.h>
 
+// Firmware version for tracking OTA updates
+#define FIRMWARE_VERSION "1.0.1-OTA"
+#define BUILD_TIMESTAMP __DATE__ " " __TIME__
+
 // Note: Now using DFPlayer Mini for high-quality SD card audio playback
 // Audio files must be on SD card as 0001.mp3, 0002.mp3, etc.
 
@@ -62,6 +66,12 @@ void setup() {
     delay(10);  // Small delay to prevent tight loop
   }
 
+  DEBUG_PRINTLN("\n=== MagiQuest Box Initializing ===");
+  DEBUG_PRINT("Firmware Version: ");
+  DEBUG_PRINTLN(FIRMWARE_VERSION);
+  DEBUG_PRINT("Build Timestamp: ");
+  DEBUG_PRINTLN(BUILD_TIMESTAMP);
+  DEBUG_PRINTLN("==================================\n");
   DEBUG_PRINTLN("Comms enabled - beginning sensing");
 
   // Connect IR receiver
