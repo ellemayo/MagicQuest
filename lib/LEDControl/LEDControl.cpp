@@ -24,13 +24,14 @@ bool set_color(CRGB color) {
 }
 
 // Startup light sequence - magical power-on animation
+// Optimized to reduce blocking time
 void startup_light_sequence() {
   DEBUG_PRINTLN("Starting LED startup sequence");
   
   // Turn off all LEDs first
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   FastLED.show();
-  delay(200);
+  delay(100); // Reduced from 200ms
   
   // Rainbow sweep effect
   for (int brightness = 0; brightness <= 120; brightness += 10) {
@@ -38,14 +39,14 @@ void startup_light_sequence() {
       leds[i] = CHSV(i * 255 / NUM_LEDS, 255, brightness);
     }
     FastLED.show();
-    delay(50);
+    delay(30); // Reduced from 50ms
   }
   
-  // Fade to white and then to black
+  // Fade to white and then to black - faster
   fill_solid(leds, NUM_LEDS, CRGB::White);
   FastLED.setBrightness(60);
   FastLED.show();
-  delay(500);
+  delay(200); // Reduced from 500ms
   
   // Fade out
   for (int brightness = 60; brightness >= 0; brightness -= 5) {

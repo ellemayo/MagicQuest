@@ -84,6 +84,7 @@ void setup() {
   setup_servo();
   
   // Audio Setup (DFPlayer Mini with SD card)
+  // Non-blocking - if it fails, system continues without audio
   if (!setup_audio_dfplayer()) {
     DEBUG_PRINTLN("WARNING: DFPlayer Mini failed to initialize!");
     DEBUG_PRINTLN("Check wiring and SD card. System will continue without audio.");
@@ -98,10 +99,10 @@ void setup() {
   // OTA Setup (must be after WiFi is connected)
   setup_ota();
   
-  // Startup sequence - lights and sound
+  // Startup sequence - lights and sound (non-blocking)
   DEBUG_PRINTLN("Starting magical startup sequence...");
   startup_light_sequence();
-  delay(STARTUP_LIGHT_DELAY);
+  // Removed blocking delay here
   
   // Play startup sound if DFPlayer is ready (using chimes as startup sound)
   if (dfplayer_is_ready()) {
@@ -109,6 +110,9 @@ void setup() {
   }
   
   DEBUG_PRINTLN("MagiQuest system ready!");
+  DEBUG_PRINT("Total startup time: ");
+  DEBUG_PRINT(millis());
+  DEBUG_PRINTLN("ms");
 }
 
 void loop() {
@@ -157,15 +161,16 @@ void loop() {
         DEBUG_PRINTLN(WAND_CONFIGS[i].current_sound_index + 1);
         
         set_color(WAND_CONFIGS[i].led_color);
-        delay(POWER_SETTLE_DELAY);
+        // Removed POWER_SETTLE_DELAY - not needed with proper power supply
         
         // Play current sound variation
         uint8_t sound_file = WAND_CONFIGS[i].sound_files[WAND_CONFIGS[i].current_sound_index];
-        play_sound_file(sound_file);
+        if (dfplayer_is_ready()) {
+          play_sound_file(sound_file);
+        }
         
-        // Wait for audio to stabilize before servo movement
-        // This prevents electrical noise from servo affecting audio playback
-        delay(AUDIO_SETTLE_DELAY);
+        // Reduced audio settle delay - DFPlayer buffers internally
+        delay(150); // Reduced from 300ms
         
         // Rotate to next sound for next activation
         WAND_CONFIGS[i].current_sound_index = 

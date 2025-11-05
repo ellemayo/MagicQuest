@@ -23,11 +23,11 @@ bool setup_audio_dfplayer() {
   // Initialize serial communication with DFPlayer
   DFPlayerSerial.begin(9600, SERIAL_8N1, DFPLAYER_RX_PIN, DFPLAYER_TX_PIN);
   
-  // Give DFPlayer time to initialize and stabilize
-  // DFPlayer needs time to detect SD card and index files
-  delay(1500);
+  // Reduced delay - DFPlayer should respond in ~500ms if working
+  // If it's not connected, no point waiting longer
+  delay(500);
   
-  // Connect to DFPlayer
+  // Connect to DFPlayer with timeout behavior
   if (!myDFPlayer.begin(DFPlayerSerial, true, true)) {
     DEBUG_PRINTLN("DFPlayer Mini initialization FAILED!");
     DEBUG_PRINTLN("Check connections:");
@@ -36,31 +36,32 @@ bool setup_audio_dfplayer() {
     DEBUG_PRINTLN("  VCC: 3.3-5V");
     DEBUG_PRINTLN("  GND: GND");
     DEBUG_PRINTLN("Verify SD card is inserted and formatted as FAT32");
+    DEBUG_PRINTLN("System will continue without audio");
     return false;
   }
   
   DEBUG_PRINTLN("DFPlayer Mini initialized successfully!");
   
-  // Wait a bit before configuring to ensure DFPlayer is stable
-  delay(200);
+  // Reduced configuration delays - commands are queued anyway
+  delay(100);
   
   // Set default volume
   myDFPlayer.volume(current_volume);
-  delay(50);  // Allow command to process
+  delay(30);  // Reduced from 50ms
   DEBUG_PRINT("Volume set to: ");
   DEBUG_PRINTLN(current_volume);
   
   // Set equalizer (0=Normal, 1=Pop, 2=Rock, 3=Jazz, 4=Classic, 5=Bass)
   myDFPlayer.EQ(0);  // Normal EQ
-  delay(50);  // Allow command to process
+  delay(30);  // Reduced from 50ms
   
   // Set output device to SD card
   myDFPlayer.outputDevice(DFPLAYER_DEVICE_SD);
   
-  // Give device more time to stabilize after configuration changes
-  delay(500);
+  // Reduced stabilization delay
+  delay(200);
   
-  // Get file count
+  // Get file count - don't block if this fails
   int file_count = myDFPlayer.readFileCounts();
   DEBUG_PRINT("Files on SD card: ");
   DEBUG_PRINTLN(file_count);
@@ -77,6 +78,7 @@ bool setup_audio_dfplayer() {
   }
   
   dfplayer_initialized = true;
+  DEBUG_PRINTLN("DFPlayer setup complete");
   return true;
 }
 

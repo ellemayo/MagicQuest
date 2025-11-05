@@ -29,13 +29,14 @@ const unsigned long STATS_PUBLISH_INTERVAL = 30000; // Publish stats every 30 se
 void setup_home_assistant() {
   DEBUG_PRINTLN("Setting up Home Assistant integration...");
   
-  // Connect to WiFi
+  // Connect to WiFi - non-blocking with shorter timeout
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   
   DEBUG_PRINT("Connecting to WiFi");
   int wifi_attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && wifi_attempts < 20) {
+  // Reduced from 20 to 10 attempts (5 seconds max instead of 10)
+  while (WiFi.status() != WL_CONNECTED && wifi_attempts < 10) {
     delay(500);
     DEBUG_PRINT(".");
     wifi_attempts++;
@@ -51,18 +52,32 @@ void setup_home_assistant() {
     mqtt_client.setCallback(mqtt_callback);
     mqtt_client.setBufferSize(512); // Increase buffer for JSON messages
     
-    // Try initial connection
+    // Try initial connection - but don't block if it fails
+    // Will retry in loop_home_assistant()
     reconnect_mqtt();
   } else {
     DEBUG_PRINTLN();
-    DEBUG_PRINTLN("WiFi connection failed - continuing without Home Assistant");
+    DEBUG_PRINTLN("WiFi connection timeout - will retry in background");
+    DEBUG_PRINTLN("System will continue without Home Assistant for now");
+    
+    // Setup MQTT anyway so reconnection can work in loop
+    mqtt_client.setServer(MQTT_SERVER, MQTT_PORT);
+    mqtt_client.setCallback(mqtt_callback);
+    mqtt_client.setBufferSize(512);
   }
 }
 
 void loop_home_assistant() {
-  // Maintain WiFi connection
+  // Try to maintain WiFi connection - non-blocking
   if (WiFi.status() != WL_CONNECTED) {
-    return; // Skip if WiFi not connected
+    // Try to reconnect WiFi periodically but don't block
+    static unsigned long last_wifi_check = 0;
+    if (millis() - last_wifi_check > 30000) { // Check every 30 seconds
+      last_wifi_check = millis();
+      DEBUG_PRINTLN("WiFi disconnected - attempting reconnect...");
+      WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    }
+    return; // Skip MQTT if WiFi not connected
   }
   
   // Maintain MQTT connection
@@ -86,6 +101,10 @@ void loop_home_assistant() {
 }
 
 void reconnect_mqtt() {
+  DEBUG_PRINTLN("Attempting MQTT connection...");
+  
+  // mqtt_client.connect() can block, but it has internal timeout (~15 seconds)
+  // This is acceptable since it only happens during reconnection attempts
   if (mqtt_client.connect(MQTT_CLIENT_ID, MQTT_USER, MQTT_PASSWORD, MQTT_STATUS_TOPIC, 0, true, "offline")) {
     DEBUG_PRINTLN("MQTT connected!");
     
@@ -108,6 +127,7 @@ void reconnect_mqtt() {
   } else {
     DEBUG_PRINT("MQTT connection failed, rc=");
     DEBUG_PRINTLN(mqtt_client.state());
+    DEBUG_PRINTLN("Will retry in 5 seconds");
   }
 }
 

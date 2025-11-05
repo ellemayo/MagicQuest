@@ -22,6 +22,8 @@ void setup_servo() {
 }
 
 // Open the lid (move from position 180 to 0)
+// NOTE: This operation is intentionally blocking as the physical servo
+// movement takes time. Takes approximately 2.7 seconds with 15ms per step.
 void open_lid() {
   if (servo_pos == 0) {
     DEBUG_PRINTLN("Lid is already open");
@@ -40,6 +42,8 @@ void open_lid() {
 }
 
 // Close the lid (move from position 0 to 180) and fade out LEDs
+// NOTE: This operation is intentionally blocking as the physical servo
+// movement takes time. Takes approximately 2.7 seconds with 15ms per step.
 void close_lid() {
   if (servo_pos == 180) {
     DEBUG_PRINTLN("Lid is already closed");
